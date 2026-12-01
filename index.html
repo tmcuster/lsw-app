@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leader Standard Work</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#182b32;background:#f4f7f6;--ink:#182b32;--muted:#53656a;--line:#d8e3df;--accent:#07594d;--wash:#e8f2ee}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}button,input,select,textarea{font:inherit;color:inherit}button,input,select,textarea{border:1px solid #b9cbc5;border-radius:7px;background:white}button{cursor:pointer;padding:.48rem .78rem;font-weight:650}button:hover{background:#eef5f2}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #429a87;outline-offset:2px}input,select,textarea{padding:.45rem .6rem}input[type=checkbox]{accent-color:var(--accent)}button.primary{background:var(--accent);border-color:var(--accent);color:white}button.primary:hover{background:#08463d}a{color:var(--accent)}h1,h2,h3,p{margin:0}h1{font-size:1.28rem;letter-spacing:-.02em}h2{font-size:1.8rem;letter-spacing:-.04em;line-height:1.2}h3{font-size:1.02rem}small,.muted{color:var(--muted)}header{background:white;border-bottom:1px solid var(--line)}.bar,main{max-width:1440px;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}.bar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}.identity{display:flex;align-items:center;gap:.75rem}.mark{display:grid;place-items:center;background:var(--accent);color:white;border-radius:9px;width:39px;height:39px}.brand-sub{display:block;font-size:.78rem;color:var(--muted)}.actions,.date-controls,.legend,.inline-fields{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}.saved{font-size:.82rem;color:var(--muted);margin-right:.3rem}.saved.problem{color:#9f1a1c}.hero{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.25rem 0}.nav{display:flex;gap:.4rem;margin-bottom:1.15rem;border-bottom:1px solid var(--line)}.nav button{background:transparent;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--muted);padding:.6rem .8rem}.nav button[aria-current=true]{border-color:var(--accent);color:var(--accent)}.daily-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1.2rem;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:13px;min-width:0;overflow:hidden}.card-head{padding:.95rem 1.1rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:.7rem;align-items:center;flex-wrap:wrap}.card-body{padding:1rem 1.1rem}.activity{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.65rem;padding:.65rem 0;border-bottom:1px solid #edf2ef}.activity:last-child{border-bottom:0}.activity-name{font-weight:650}.activity-meta{font-size:.8rem;color:var(--muted)}.status-group{display:flex;gap:.25rem}.status-group button{padding:.26rem .42rem;min-width:2rem}.status-group button[aria-pressed=true],.pill{background:var(--status-bg);color:var(--status-ink);border-color:transparent}.p{--status-bg:#ffef9b;--status-ink:#574500}.c{--status-bg:#d6efb8;--status-ink:#285215}.x{--status-bg:#ffdce0;--status-ink:#921e2b}.w{--status-bg:#d1eefc;--status-ink:#15537e}.holiday{--status-bg:#eadefa;--status-ink:#60358a}.leave{--status-bg:#ffe0a9;--status-ink:#684000}.off{--status-bg:#e5e9e8;--status-ink:#43504e}.pill{border-radius:4px;padding:.12rem .38rem;font-size:.78rem;font-weight:700}.day-message{margin:0 0 .7rem}.field{display:grid;gap:.25rem;margin-bottom:.7rem}.field label,.field>span{font-weight:650}.field textarea{resize:vertical;min-height:11rem;width:100%}.log{display:grid;gap:.45rem;margin:.4rem 0 .9rem}.log-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5rem;background:#f6f9f8;padding:.38rem .55rem;border-radius:6px}.log-row span{overflow-wrap:anywhere}.log-row button{padding:.1rem .4rem}.meeting-form{display:grid;grid-template-columns:minmax(95px,auto) minmax(0,1fr) auto;gap:.45rem}.meeting-form input{min-width:0;width:100%}.scroll{overflow:auto}.tracker{border-collapse:separate;border-spacing:0;width:100%;min-width:1000px;font-size:.8rem}.tracker th,.tracker td{padding:0;text-align:center;border-right:1px solid #e1e9e6;border-bottom:1px solid #e1e9e6}.tracker thead th{background:#eef5f2}.tracker thead .week{padding:.35rem}.tracker .task{position:sticky;left:0;text-align:left;min-width:218px;width:218px;max-width:218px;z-index:1;background:white;padding:.35rem .55rem;overflow-wrap:anywhere}.tracker thead .task{background:#eef5f2}.tracker .when{width:78px;min-width:78px;padding:.2rem;overflow-wrap:anywhere}.tracker .group th{text-align:left;padding:.42rem .55rem;background:#daece7;color:#12463b;font-size:.78rem}.tracker td.mark-cell{width:24px;min-width:24px}.tracker button.cell{width:100%;min-height:28px;border:0;border-radius:0;padding:0;background:var(--status-bg,white);color:var(--status-ink,var(--ink));font-size:.76rem}.tracker button.cell:hover,.tracker button.cell:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.tracker .outside{background:#e5e9e8}.week-start{border-left:1px solid #9aafa7!important}.tracker .date-link{width:100%;padding:.15rem .05rem;border:0;border-radius:0;background:transparent;font-size:.77rem;line-height:1.15}.tracker .date-link b{display:block}.tracker .date-link[aria-current=date]{box-shadow:inset 0 -3px var(--accent)}.editor{display:grid;gap:.85rem}.editor form{display:grid;gap:.65rem}.editor .card-body{max-width:760px}.editor table{width:100%;border-collapse:collapse}.editor th,.editor td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}.editor td:first-child{overflow-wrap:anywhere}.editor td:last-child{white-space:nowrap;text-align:right}.weekday-picks{display:flex;gap:.55rem;flex-wrap:wrap}.weekday-picks label{font-weight:400}.editor .field{margin:0}.empty{color:var(--muted);padding:.5rem 0}.error{color:#9f1a1c}.status-help{margin-top:.75rem}dialog{border:1px solid var(--line);border-radius:12px;max-width:calc(100% - 2rem);width:460px;padding:1rem 1.2rem;color:var(--ink);box-shadow:0 10px 40px #16252140}dialog::backdrop{background:#152c3470}dialog h3{margin-bottom:.25rem}dialog .actions{margin-top:.8rem}.report{display:none}
+@media(max-width:770px){.daily-grid{grid-template-columns:1fr}.hero{align-items:start}.saved{display:block}.card-head,.card-body{padding:.7rem .75rem}.editor td,.editor th{padding:.35rem .2rem}}
+@page{size:letter landscape;margin:.4in}
+@media print{
+html,body{background:white;color:black}#app,dialog{display:none!important}.report{display:block;font:8pt Arial,sans-serif;color:black;print-color-adjust:exact;-webkit-print-color-adjust:exact}.report *{border-radius:0}.report h1{border:1px solid black;text-align:center;margin:0;padding:4pt;font-size:14pt}.report-banner{display:flex;justify-content:space-between;gap:10pt;background:#00aede;color:white;padding:4pt 8pt;font-weight:bold}.report-banner em{font-size:12pt}.report-meta{display:flex;justify-content:space-around;margin:4pt 0 10pt;gap:5pt}.report table{width:100%;table-layout:fixed;border-collapse:collapse}.report .print-grid{font-size:6.6pt;line-height:1.08}.report .print-grid th,.report .print-grid td{border:.55pt solid black;padding:1.1pt .3pt;text-align:center}.report .print-grid td.name,.report .print-grid th.name{text-align:left;padding-left:2pt;overflow-wrap:anywhere}.report .print-grid .group th{text-align:left;background:#bee4f3;border-top:1.3pt solid black;padding:2.1pt}.report th{background:#ddd}.report .print-grid .week-start{border-left:1pt solid black!important}.report .print-grid .p,.report .log-grid .p{background:#fff83a;color:black}.report .print-grid .c,.report .log-grid .c{background:#93d14b;color:black}.report .print-grid .x{background:#ed1b2f;color:white}.report .print-grid .w{background:#00a8df;color:white}.report .holiday{background:#7030a0;color:white}.report .leave{background:#ffc000;color:black}.report .off,.report .outside{background:#868686;color:white}.report .legend{gap:7pt;margin-top:4pt;font-size:7pt}.report .legend span{padding:1pt 2pt}.report .log-report{break-before:page}.report .log-grid{font-size:7.3pt;line-height:1.18}.report .log-grid th,.report .log-grid td{border:.65pt solid black;padding:2pt;vertical-align:top;overflow-wrap:anywhere}.report .log-grid th[scope=row]{background:#bee4f3;vertical-align:middle}.report .log-grid thead{display:table-header-group}.report .log-grid .note{white-space:pre-wrap}.report .log-grid .meeting{margin-bottom:1pt;padding:1pt}.report .log-grid tbody tr{height:1.35in}.report .log-grid tbody tr{break-inside:avoid}.report .log-grid td .day-label{display:block;font-size:6pt;color:#444;margin-bottom:2pt}.report .log-grid td.holiday .day-label,.report .log-grid td.off .day-label{color:white}.report .print-grid tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="bar">
+<div class="identity"><span class="mark" aria-hidden="true">✓</span><div><h1>Leader Standard Work</h1><span class="brand-sub" id="identity"></span></div></div>
+<div class="actions"><span class="saved" id="save-state" role="status"></span><button type="button" class="primary" id="pdf-button">Export PDF</button></div>
+</div></header>
+<main>
+<div class="hero"><div><h2 id="view-title"></h2><p class="muted" id="view-caption"></p></div>
+<div class="date-controls"><button type="button" id="prev" aria-label="Previous date">‹</button><input id="date-selection" aria-label="Date"><button type="button" id="next" aria-label="Next date">›</button><button type="button" id="today">Today</button></div></div>
+<nav class="nav" aria-label="Workspace"><button type="button" data-view="day">Daily workspace</button><button type="button" data-view="month">Monthly tracker</button><button type="button" data-view="settings">Setup &amp; backup</button></nav>
+<section id="content"></section>
+</main>
+</div>
+<dialog id="cell-dialog" aria-labelledby="cell-title"><h3 id="cell-title"></h3><p id="cell-date" class="muted"></p><div id="cell-actions" class="actions"></div><div class="actions"><button type="button" id="close-cell">Cancel</button></div></dialog>
+<div id="report" class="report"></div>
+<script>
+'use strict';
+
+const sections = [
+  'Daily activities', 'Weekly activities', 'Biweekly & monthly activities', 'Additional short-term recurring'
+];
+const statuses = {
+  p: ['Plan', 'Plan'],
+  c: ['C', 'Completed with no issues'],
+  x: ['X', 'Not completed'],
+  w: ['W', 'Withdrawn']
+};
+const dayKinds = { holiday: 'Holiday', leave: 'Leave', off: 'Nonworking day' };
+const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const recurrenceNames = {
+  weekly: 'Selected weekdays', alternate: 'Every other week', firstWork: 'First workday',
+  nth: 'Weekday in numbered calendar week', last: 'Last occurrence of a weekday', manual: 'Schedule manually'
+};
+const storageKey = 'leader-standard-work.v1';
+const $ = selector => document.querySelector(selector);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[char]);
+const pad = number => String(number).padStart(2, '0');
+const dateKey = date => date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+const localDate = key => new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)), 12);
+const shift = (date, count) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + count, 12);
+const startOfWeek = date => shift(date, -date.getDay());
+const currentDate = () => dateKey(new Date());
+const monthOf = key => key.slice(0, 7);
+const firstOf = month => localDate(month + '-01');
+const nextMonth = (month, offset) => monthOf(dateKey(new Date(firstOf(month).getFullYear(), firstOf(month).getMonth() + offset, 1, 12)));
+const formatDate = (date, options) => new Intl.DateTimeFormat('en-US', options).format(date);
+const monthLabel = month => formatDate(firstOf(month), { month:'long', year:'numeric' });
+const dayLabel = date => formatDate(date, { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+const id = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+
+let state = {
+  version: 1,
+  profile: { owner:'', role:'', organization:'' },
+  activityMonths: {}, days: {}, updated: {}
+};
+let storageIssue = '';
+try {
+  const saved = localStorage.getItem(storageKey);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (!validBackup(parsed)) throw new Error('Invalid workspace data');
+    state = parsed;
+  }
+} catch {
+  storageIssue = 'Saved workspace could not be loaded. Restore a backup before editing.';
+}
+let selected = currentDate();
+let view = 'day';
+let editing = null;
+let editingMeeting = null;
+let activeCell = null;
+
+function validBackup(data) {
+  const record = value => value && typeof value === 'object' && !Array.isArray(value);
+  const valuesAreStrings = (object, keys) => keys.every(key => typeof object?.[key] === 'string');
+  const validKey = key => /^(19|20|21)\d\d-(0[1-9]|1[0-2])$/.test(key);
+  const validDay = key => validKey(key.slice(0, 7)) && /^\d{4}-\d{2}-\d{2}$/.test(key) && dateKey(localDate(key)) === key;
+  const validActivity = activity => record(activity) &&
+    valuesAreStrings(activity, ['id', 'name', 'time', 'rule', 'anchor']) &&
+    /^[a-z0-9-]+$/.test(activity.id) && Object.hasOwn(recurrenceNames, activity.rule) &&
+    Number.isInteger(activity.section) && activity.section >= 0 && activity.section < sections.length &&
+    Number.isInteger(activity.week) && activity.week >= 1 && activity.week <= 6 &&
+    Array.isArray(activity.weekdays) && activity.weekdays.every(n => Number.isInteger(n) && n >= 0 && n <= 6) &&
+    (activity.rule !== 'alternate' || validDay(activity.anchor));
+  return record(data) && data.version === 1 && record(data.profile) &&
+    valuesAreStrings(data.profile, ['owner','role','organization']) &&
+    record(data.activityMonths) && Object.entries(data.activityMonths).every(([key, rows]) =>
+      validKey(key) && Array.isArray(rows) && rows.every(validActivity) && new Set(rows.map(row => row.id)).size === rows.length) &&
+    record(data.days) && Object.entries(data.days).every(([key, day]) =>
+      validDay(key) && record(day) && valuesAreStrings(day, ['kind','notes']) &&
+      (day.kind === '' || Object.hasOwn(dayKinds, day.kind)) &&
+      record(day.marks) && Object.entries(day.marks).every(([activity, status]) =>
+        /^[a-z0-9-]+$/.test(activity) && (status === 'skip' || Object.hasOwn(statuses, status))) &&
+      Array.isArray(day.meetings) && day.meetings.every(meeting =>
+        record(meeting) && valuesAreStrings(meeting, ['id','time','title','status']) &&
+        /^[a-z0-9-]+$/.test(meeting.id) && ['p','c'].includes(meeting.status)) &&
+      new Set(day.meetings.map(meeting => meeting.id)).size === day.meetings.length) &&
+    record(data.updated) && Object.entries(data.updated).every(([key, timestamp]) =>
+      validKey(key) && typeof timestamp === 'string' && Number.isFinite(Date.parse(timestamp)));
+}
+
+function refreshSaveLabel() {
+  const label = $('#save-state');
+  label.classList.toggle('problem', Boolean(storageIssue));
+  const updated = state.updated[monthOf(selected)];
+  label.textContent = storageIssue || (updated ? 'Saved on this device' : 'Autosave on this device');
+}
+
+function persist(month = monthOf(selected)) {
+  if (month) state.updated[month] = new Date().toISOString();
+  if (!storageIssue.startsWith('Saved workspace could not be loaded')) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      storageIssue = '';
+    } catch {
+      storageIssue = 'Browser storage unavailable. Download a backup before closing.';
+    }
+  }
+  refreshSaveLabel();
+}
+
+function monthActivities(month) {
+  if (Object.hasOwn(state.activityMonths, month)) return state.activityMonths[month];
+  const prior = Object.keys(state.activityMonths).filter(key => key < month).sort().pop();
+  return (prior ? state.activityMonths[prior] : []).filter(activity => activity.section !== 3);
+}
+
+function lockMonth(month) {
+  if (!Object.hasOwn(state.activityMonths, month)) {
+    state.activityMonths[month] = structuredClone(monthActivities(month));
+  }
+  return state.activityMonths[month];
+}
+
+const emptyDay = { kind:'', notes:'', marks:{}, meetings:[] };
+const dayData = key => state.days[key] || emptyDay;
+function writeDay(key) {
+  lockMonth(monthOf(key));
+  return state.days[key] ||= { kind:'', notes:'', marks:{}, meetings:[] };
+}
+
+function calendar(month) {
+  const start = startOfWeek(firstOf(month));
+  const end = firstOf(nextMonth(month, 1));
+  const weeks = [];
+  for (let sunday = start; sunday < end; sunday = shift(sunday, 7)) {
+    weeks.push(Array.from({ length:7 }, (_, i) => {
+      const date = shift(sunday, i);
+      const key = dateKey(date);
+      return { date, key, outside:monthOf(key) !== month, first:i === 0 };
+    }));
+  }
+  return weeks;
+}
+
+function isWorkday(date) {
+  return date.getDay() >= 1 && date.getDay() <= 5 && !dayData(dateKey(date)).kind;
+}
+
+function planned(activity, key) {
+  const date = localDate(key);
+  if (dayData(key).kind) return false;
+  const weekday = date.getDay();
+  const week = Math.floor((date.getDate() - 1 + firstOf(monthOf(key)).getDay()) / 7) + 1;
+  switch (activity.rule) {
+    case 'weekly': return activity.weekdays.includes(weekday);
+    case 'alternate': {
+      const dayNumber = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+      const weeks = (dayNumber(startOfWeek(date)) - dayNumber(startOfWeek(localDate(activity.anchor)))) / 7;
+      return activity.weekdays.includes(weekday) && weeks % 2 === 0;
+    }
+    case 'firstWork': {
+      if (!isWorkday(date)) return false;
+      for (let earlier = firstOf(monthOf(key)); earlier < date; earlier = shift(earlier, 1)) {
+        if (isWorkday(earlier)) return false;
+      }
+      return true;
+    }
+    case 'nth': return week === activity.week && activity.weekdays.includes(weekday);
+    case 'last': return activity.weekdays.includes(weekday) && monthOf(dateKey(shift(date, 7))) !== monthOf(key);
+    default: return false;
+  }
+}
+
+function statusFor(activity, key) {
+  return dayData(key).marks[activity.id] || (planned(activity, key) ? 'p' : '');
+}
+
+function setMark(activity, key, status) {
+  const marks = writeDay(key).marks;
+  if (status === 'default') delete marks[activity.id];
+  else marks[activity.id] = status;
+  persist(monthOf(key));
+}
+
+function stateButtons(activity, key) {
+  const active = statusFor(activity, key);
+  return Object.entries(statuses).map(([status, [label, title]]) =>
+    '<button type="button" class="' + status + '" data-mark="' + status + '" data-id="' + activity.id +
+    '" aria-pressed="' + (active === status) + '" aria-label="' + esc(title + ': ' + activity.name) +
+    '" title="' + esc(title) + '">' + label + '</button>'
+  ).join('');
+}
+
+function legend(print = false) {
+  return '<div class="legend" aria-label="Status legend">' +
+    Object.entries(statuses).map(([status, [label, title]]) =>
+      '<span class="pill ' + status + '">' + (status === 'p' ? title : label + ' ' + title) + '</span>'
+    ).join('') +
+    Object.entries(dayKinds).filter(([kind]) => !print || kind !== 'off').map(([kind, label]) =>
+      '<span class="pill ' + kind + '">' + label + '</span>'
+    ).join('') + '</div>';
+}
+
+function renderDay() {
+  const data = dayData(selected);
+  const all = monthActivities(monthOf(selected));
+  const due = all.filter(activity => {
+    const status = statusFor(activity, selected);
+    return status && status !== 'skip';
+  });
+  const sortedMeetings = [...data.meetings].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+  const meeting = data.meetings.find(entry => entry.id === editingMeeting);
+  const kindOptions = Object.entries(dayKinds).map(([key,label]) =>
+    '<option value="' + key + '"' + (data.kind === key ? ' selected' : '') + '>' + label + '</option>'
+  ).join('');
+  const activities = due.map(activity =>
+    '<div class="activity"><div><div class="activity-name">' + esc(activity.name) +
+    '</div><div class="activity-meta">' + esc([activity.time, sections[activity.section]].filter(Boolean).join(' · ')) +
+    '</div></div><div class="status-group">' + stateButtons(activity, selected) + '</div></div>'
+  ).join('');
+  const meetings = sortedMeetings.map(entry =>
+    '<div class="log-row"><button type="button" class="pill ' + entry.status + '" data-meeting-status="' + entry.id +
+    '" aria-label="' + esc((entry.status === 'c' ? 'Mark planned: ' : 'Mark completed: ') + entry.title) +
+    '">' + (entry.status === 'c' ? '✓' : 'Plan') + '</button><span>' +
+    esc((entry.time ? entry.time + ' · ' : '') + entry.title) + '</span><button type="button" data-meeting-edit="' +
+    entry.id + '">Edit</button></div>'
+  ).join('');
+  $('#content').innerHTML = `
+    <div class="daily-grid">
+      <section class="card"><div class="card-head"><h3>Activities</h3>
+        <label>Day type <select id="day-kind"><option value="">Regular day</option>${kindOptions}</select></label>
+      </div><div class="card-body">
+        ${activities || '<p class="empty">No activities scheduled for this day.</p>'}
+        ${all.length ? '<p class="status-help"><button type="button" id="schedule-activity">Add or reschedule an activity</button></p>' : ''}
+      </div></section>
+      <section class="card"><div class="card-head"><h3>Work log</h3></div><div class="card-body">
+        ${localDate(selected).getDay() % 6 === 0 ? '<p class="day-message muted">Weekend entries appear in a PDF appendix if you add them.</p>' : ''}
+        <div class="field"><label for="notes">Work notes</label>
+          <textarea id="notes" placeholder="What did you work on today?">
+${esc(data.notes)}</textarea></div>
+        <h3>Meetings and planned work</h3><div class="log">${meetings}</div>
+        <form id="meeting-form" class="meeting-form">
+          <input type="time" id="meeting-time" aria-label="Meeting time" value="${esc(meeting?.time)}">
+          <input id="meeting-title" aria-label="Meeting or planned work" placeholder="Meeting or planned work" value="${esc(meeting?.title)}" required maxlength="250">
+          <button type="submit">${meeting ? 'Save' : 'Add'}</button>
+        </form>
+        ${meeting ? '<div class="actions status-help"><button type="button" id="cancel-meeting">Cancel edit</button><button type="button" id="remove-meeting">Remove entry</button></div>' : ''}
+      </div></section>
+    </div>`;
+}
+
+function renderTracker() {
+  const month = monthOf(selected);
+  const weeks = calendar(month);
+  const dates = weeks.flat();
+  const cols = dates.length + 2;
+  const weekHeaders = weeks.map((_, i) => '<th class="week week-start" colspan="7" scope="colgroup">Week ' + (i + 1) + '</th>').join('');
+  const dateHeaders = dates.map(({date,key,outside,first}) =>
+    '<th scope="col" class="' + (first ? 'week-start ' : '') + (outside ? 'outside' : dayData(key).kind) + '">' +
+    (outside ? esc(weekdayNames[date.getDay()][0]) : '<button type="button" class="date-link" data-open-day="' + key +
+      '" aria-label="' + esc(dayLabel(date)) + '"' + (key === selected ? ' aria-current="date"' : '') + '>' +
+      weekdayNames[date.getDay()][0] + '<b>' + date.getDate() + '</b></button>') + '</th>'
+  ).join('');
+  const rows = monthActivities(month);
+  const body = sections.map((section, sectionIndex) => {
+    const items = rows.filter(activity => activity.section === sectionIndex);
+    const sectionHeader = '<tr class="group"><th colspan="' + cols + '">' + esc(section) + '</th></tr>';
+    return sectionHeader + (items.length ? items.map(activity =>
+      '<tr><th class="task" scope="row">' + esc(activity.name) + '</th><td class="when">' + esc(activity.time) + '</td>' +
+      dates.map(({key,date,outside,first}) => {
+        const status = outside ? '' : statusFor(activity, key);
+        const kind = outside ? '' : dayData(key).kind;
+        const statusName = statuses[status]?.[1];
+        const title = [activity.name, dayLabel(date), dayKinds[kind], statusName].filter(Boolean).join(' · ');
+        const css = 'mark-cell' + (first ? ' week-start' : '') + (outside ? ' outside' : '');
+        return '<td class="' + css + '">' + (outside ? '' : '<button type="button" class="cell ' + (kind || (statusName ? status : '')) +
+          '" data-cell="' + key + '" data-id="' + activity.id + '" title="' + esc(title) + '" aria-label="' + esc(title) + '">' +
+          (status === 'p' ? '•' : (statuses[status]?.[0] || '')) + '</button>') + '</td>';
+      }).join('') + '</tr>'
+    ).join('') : '<tr><td class="empty" colspan="' + cols + '">None configured</td></tr>');
+  }).join('');
+  $('#content').innerHTML = '<section class="card"><div class="card-head"><h3>Activity tracker</h3>' +
+    legend() + '</div><div class="scroll"><table class="tracker"><thead><tr><th class="task" rowspan="2" scope="col">Critical activity</th>' +
+    '<th class="when" rowspan="2" scope="col">Day / hour</th>' + weekHeaders + '</tr><tr>' + dateHeaders +
+    '</tr></thead><tbody>' + body + '</tbody></table></div></section>';
+}
+
+function renderSettings() {
+  const month = monthOf(selected);
+  const activities = monthActivities(month);
+  const activity = activities.find(item => item.id === editing) ||
+    { name:'', time:'', section:3, rule:'manual', weekdays:[1], week:1, anchor:selected };
+  const sectionOptions = sections.map((name, i) =>
+    '<option value="' + i + '"' + (i === activity.section ? ' selected' : '') + '>' + esc(name) + '</option>'
+  ).join('');
+  const ruleOptions = Object.entries(recurrenceNames).map(([key, name]) =>
+    '<option value="' + key + '"' + (key === activity.rule ? ' selected' : '') + '>' + name + '</option>'
+  ).join('');
+  $('#content').innerHTML = `
+    <div class="editor">
+      <section class="card"><div class="card-head"><h3>Activities for ${esc(monthLabel(month))}</h3><button type="button" id="new-activity">Add activity</button></div>
+        <div class="card-body"><p class="muted">Recurring activities carry forward to future months that haven’t been started. Short-term activities stay in this month.</p></div>
+        ${editing !== null ? `<div class="card-body">
+          <form id="activity-form">
+            <div class="field"><label for="activity-name">Activity</label><input id="activity-name" value="${esc(activity.name)}" required maxlength="180"></div>
+            <div class="field"><label for="activity-time">Day / hour label</label><input id="activity-time" value="${esc(activity.time)}" maxlength="35" placeholder="0800–0830, EOD, or Every Other"></div>
+            <div class="inline-fields">
+              <label>Section <select id="activity-section">${sectionOptions}</select></label>
+              <label>Recurrence <select id="activity-rule">${ruleOptions}</select></label>
+            </div>
+            <div id="weekday-field" class="field"><span>Weekdays</span><div class="weekday-picks">
+              ${weekdayNames.map((name, i) => '<label><input type="checkbox" name="weekday" value="' + i + '"' +
+                (activity.weekdays.includes(i) ? ' checked' : '') + '> ' + name.slice(0,3) + '</label>').join('')}
+            </div></div>
+            <label id="anchor-field">Date in a scheduled week <input id="activity-anchor" type="date" value="${esc(activity.anchor || selected)}"></label>
+            <label id="week-field">Calendar week <input id="activity-week" type="number" min="1" max="6" value="${activity.week}"></label>
+            <div class="actions"><button class="primary" type="submit">Save activity</button><button type="button" id="cancel-activity">Cancel</button>
+              ${editing !== 'new' ? '<button type="button" id="remove-activity">Remove activity</button>' : ''}</div>
+            <p id="activity-error" class="error" role="alert"></p>
+          </form></div>` : ''}
+        <div class="scroll"><table><thead><tr><th>Activity</th><th>Section</th><th>Recurrence</th><th></th></tr></thead><tbody>
+          ${activities.map(item => '<tr><td>' + esc(item.name) + '</td><td>' + esc(sections[item.section]) +
+            '</td><td>' + recurrenceNames[item.rule] + '</td><td><button type="button" data-edit="' + item.id + '">Edit</button></td></tr>').join('')}
+        </tbody></table></div>
+      </section>
+      <section class="card"><div class="card-head"><h3>PDF header</h3></div><div class="card-body">
+        <form id="profile-form">
+          <div class="field"><label for="owner">Owner</label><input id="owner" value="${esc(state.profile.owner)}" required maxlength="100"></div>
+          <div class="field"><label for="role">Role</label><input id="role" value="${esc(state.profile.role)}" required maxlength="100"></div>
+          <div class="field"><label for="organization">Organization</label><input id="organization" value="${esc(state.profile.organization)}" maxlength="120"></div>
+          <div><button type="submit">Save header</button></div>
+        </form>
+      </div></section>
+      <section class="card"><div class="card-head"><h3>Backup</h3></div><div class="card-body">
+        <p class="muted">Entries are saved in this browser profile. A backup includes your settings and all months.</p>
+        <div class="actions status-help"><button type="button" id="download-backup">Download backup</button>
+          <button type="button" id="restore-backup">Restore backup</button><input type="file" id="backup-file" accept=".json,application/json" hidden></div>
+        <p id="backup-message" role="status"></p>
+      </div></section>
+    </div>`;
+  if (editing !== null) updateRuleFields();
+}
+
+function updateRuleFields() {
+  const rule = $('#activity-rule').value;
+  $('#weekday-field').hidden = !['weekly','alternate','nth','last'].includes(rule);
+  $('#anchor-field').hidden = rule !== 'alternate';
+  $('#week-field').hidden = rule !== 'nth';
+}
+
+function render() {
+  const month = monthOf(selected);
+  const date = localDate(selected);
+  $('#identity').textContent = [state.profile.owner, state.profile.role].filter(Boolean).join(' · ');
+  $('#view-title').textContent = view === 'day' ? dayLabel(date) : monthLabel(month);
+  $('#view-caption').textContent = view === 'day' ? (selected === currentDate() ? 'Today' : 'Daily workspace') :
+    (view === 'month' ? 'Select a date to open its work log, or a cell to update an activity.' : 'Manage recurring activities, the PDF header, and your backup.');
+  $('#date-selection').type = view === 'day' ? 'date' : 'month';
+  $('#date-selection').min = view === 'day' ? '1900-01-01' : '1900-01';
+  $('#date-selection').max = view === 'day' ? '2199-12-31' : '2199-12';
+  $('#date-selection').value = view === 'day' ? selected : month;
+  $('#prev').setAttribute('aria-label', view === 'day' ? 'Previous day' : 'Previous month');
+  $('#next').setAttribute('aria-label', view === 'day' ? 'Next day' : 'Next month');
+  $('#prev').disabled = view === 'day' ? selected === '1900-01-01' : month === '1900-01';
+  $('#next').disabled = view === 'day' ? selected === '2199-12-31' : month === '2199-12';
+  document.querySelectorAll('[data-view]').forEach(button =>
+    button.setAttribute('aria-current', String(button.dataset.view === view)));
+  refreshSaveLabel();
+  ({ day:renderDay, month:renderTracker, settings:renderSettings })[view]();
+}
+
+function selectDate(key, mode = view) {
+  selected = key;
+  view = mode;
+  editing = null;
+  editingMeeting = null;
+  render();
+}
+
+function openCell(activity, key) {
+  activeCell = { activity, key };
+  $('#cell-title').textContent = activity.name;
+  const kind = dayData(key).kind;
+  $('#cell-date').textContent = dayLabel(localDate(key)) + (kind ? ' · ' + dayKinds[kind] : '');
+  $('#cell-actions').innerHTML = Object.entries(statuses).map(([status,[label,title]]) =>
+    '<button type="button" class="pill ' + status + '" aria-label="' + title + '" title="' + title + '" data-dialog-mark="' +
+    status + '">' + label + '</button>').join('') +
+    '<button type="button" data-dialog-mark="skip">Clear this date</button>' +
+    '<button type="button" data-dialog-mark="default">Use recurrence</button>';
+  $('#cell-dialog').showModal();
+}
+
+function downloadBackup() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type:'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'LSW-backup-' + currentDate() + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function restoreBackup(file) {
+  if (!file) return;
+  try {
+    const imported = JSON.parse(await file.text());
+    if (!validBackup(imported)) throw new Error('Invalid backup');
+    if (!window.confirm('Replace all entries and settings in this browser with this backup?')) return;
+    state = imported;
+    storageIssue = '';
+    persist(null);
+    render();
+    $('#backup-message').textContent = storageIssue ? 'Backup loaded for this session. ' + storageIssue : 'Backup restored.';
+  } catch {
+    $('#backup-message').textContent = 'This file is not a valid Leader Standard Work backup.';
+  }
+}
+
+function printTracker(month, weeks) {
+  const dates = weeks.flat();
+  const cols = dates.length + 2;
+  const rows = monthActivities(month);
+  const updated = state.updated[month];
+  const updatedText = updated ? formatDate(new Date(updated), { dateStyle:'short', timeStyle:'short' }) : '';
+  const minimumRows = [9,10,7,2];
+  const colgroup = '<colgroup><col style="width:33%"><col style="width:7%">' +
+    dates.map(() => '<col>').join('') + '</colgroup>';
+  const weekHeaders = weeks.map((_, i) => '<th class="week-start" colspan="7">Week ' + (i + 1) + '</th>').join('');
+  const headers = dates.map(({ date, first }) => '<th class="' + (first ? 'week-start' : '') + '">' + weekdayNames[date.getDay()][0] + '</th>').join('');
+  const body = sections.map((section, index) => {
+    const activities = rows.filter(activity => activity.section === index);
+    const group = '<tr class="group"><th colspan="' + cols + '">' + esc(section) + '</th></tr>' +
+      '<tr><th class="name">CRITICAL ACTIVITY</th><th>' + ['HOUR','HOUR','DAY','DAY / HOUR'][index] + '</th>' + headers + '</tr>';
+    const entries = Array.from({ length:Math.max(minimumRows[index], activities.length) }, (_, i) => activities[i]);
+    return group + entries.map(activity =>
+      '<tr><td class="name">' + esc(activity?.name) + '</td><td>' + esc(activity?.time) + '</td>' +
+      dates.map(({ key, outside, first }) => {
+        const kind = outside ? 'outside' : dayData(key).kind;
+        const status = activity && !outside ? statusFor(activity, key) : '';
+        return '<td class="' + (first ? 'week-start ' : '') + (kind || (statuses[status] ? status : '')) + '">' +
+          (status && status !== 'p' ? (statuses[status]?.[0] || '&nbsp;') : '&nbsp;') + '</td>';
+      }).join('') + '</tr>'
+    ).join('');
+  }).join('');
+  return '<section><h1>Leader Standard Work</h1><div class="report-banner"><span>LEADER STANDARD WORK</span><span>' +
+    esc(state.profile.role) + '</span><em>' + esc(state.profile.organization) + '</em></div><div class="report-meta"><span><b>Owner</b> ' +
+    esc(state.profile.owner) + '</span><span><b>Month/Year</b> ' + esc(monthLabel(month)) + '</span><span><b>Update</b> ' +
+    esc(updatedText) + '</span></div><table class="print-grid">' + colgroup + '<thead><tr><th colspan="2"></th>' +
+    weekHeaders + '</tr></thead><tbody>' + body + '</tbody></table>' + legend(true) + '</section>';
+}
+
+function printDayContents(data) {
+  return [...data.meetings].sort((a,b) => (a.time || '99:99').localeCompare(b.time || '99:99')).map(entry =>
+    '<div class="meeting ' + entry.status + '">' + esc((entry.time ? entry.time.replace(':','') + ' – ' : '') + entry.title) + '</div>'
+  ).join('') + '<div class="note">' + esc(data.notes) + '</div>';
+}
+
+function printLog(weeks) {
+  const headers = weeks.map((_, i) => '<th scope="col">WEEK ' + (i + 1) + '</th>').join('');
+  const rows = [1,2,3,4,5].map(weekday =>
+    '<tr><th scope="row">' + weekdayNames[weekday].toUpperCase() + '</th>' +
+    weeks.map(week => {
+      const { date, key, outside } = week[weekday];
+      const data = dayData(key);
+      return '<td class="' + (outside ? 'outside' : data.kind) + '">' + (outside ? '' :
+        '<span class="day-label">' + (date.getMonth() + 1) + '/' + date.getDate() +
+        (data.kind ? ' · ' + dayKinds[data.kind] : '') + '</span>' + printDayContents(data)) + '</td>';
+    }).join('') + '</tr>'
+  ).join('');
+  const weekends = weeks.flatMap(week => [week[0], week[6]]).filter(({ key, outside }) =>
+    !outside && (dayData(key).notes.trim() || dayData(key).meetings.length));
+  return '<section class="log-report"><table class="log-grid"><colgroup><col style="width:7%">' +
+    weeks.map(() => '<col>').join('') + '</colgroup><thead><tr><th></th>' + headers +
+    '</tr></thead><tbody>' + rows + '</tbody></table></section>' +
+    (weekends.length ? '<section class="log-report"><h2>Weekend work log</h2><div class="log-grid">' +
+      weekends.map(({date,key}) => '<h3>' + esc(dayLabel(date)) + '</h3>' + printDayContents(dayData(key))).join('') + '</div></section>' : '');
+}
+
+function prepareReport() {
+  const month = monthOf(selected);
+  const weeks = calendar(month);
+  $('#report').innerHTML = printTracker(month, weeks) + printLog(weeks);
+}
+
+$('#prev').addEventListener('click', () => navigate(-1));
+$('#next').addEventListener('click', () => navigate(1));
+function navigate(direction) {
+  selectDate(view === 'day' ? dateKey(shift(localDate(selected), direction)) : nextMonth(monthOf(selected), direction) + '-01');
+}
+$('#today').addEventListener('click', () => selectDate(currentDate(), 'day'));
+$('#date-selection').addEventListener('change', event => {
+  if (event.target.value && event.target.validity.valid) {
+    selectDate(event.target.value + (view === 'day' ? '' : '-01'));
+  } else {
+    event.target.value = view === 'day' ? selected : monthOf(selected);
+  }
+});
+$('#pdf-button').addEventListener('click', () => {
+  prepareReport();
+  const previous = document.title;
+  document.title = 'Leader Standard Work - ' + monthLabel(monthOf(selected));
+  window.print();
+  document.title = previous;
+});
+window.addEventListener('beforeprint', prepareReport);
+$('#close-cell').addEventListener('click', () => $('#cell-dialog').close());
+$('#cell-actions').addEventListener('click', event => {
+  const status = event.target.dataset.dialogMark;
+  if (!activeCell || !status) return;
+  const { activity, key } = activeCell;
+  setMark(activity, key, status);
+  $('#cell-dialog').close();
+  render();
+  document.querySelector('[data-cell="' + key + '"][data-id="' + activity.id + '"]')?.focus();
+});
+document.querySelector('.nav').addEventListener('click', event => {
+  if (event.target.dataset.view) selectDate(selected, event.target.dataset.view);
+});
+$('#content').addEventListener('input', event => {
+  if (event.target.id === 'notes') {
+    writeDay(selected).notes = event.target.value;
+    persist();
+  }
+});
+$('#content').addEventListener('change', event => {
+  switch (event.target.id) {
+    case 'day-kind':
+      writeDay(selected).kind = event.target.value;
+      persist();
+      render();
+      $('#day-kind').focus();
+      break;
+    case 'activity-rule': updateRuleFields(); break;
+    case 'backup-file': restoreBackup(event.target.files[0]); event.target.value = ''; break;
+  }
+});
+$('#content').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || button.type === 'submit') return;
+  const { mark, id:activityId, cell, openDay, edit, meetingStatus, meetingEdit } = button.dataset;
+  const activity = monthActivities(monthOf(selected)).find(row => row.id === activityId);
+  if (mark && activity) {
+    setMark(activity, selected, statusFor(activity, selected) === mark ? 'default' : mark);
+    render();
+    document.querySelector('[data-mark="' + mark + '"][data-id="' + activityId + '"]')?.focus();
+  } else if (cell && activity) {
+    openCell(activity, cell);
+  } else if (openDay) {
+    selectDate(openDay, 'day');
+  } else if (edit) {
+    editing = edit;
+    render();
+    $('#activity-name').focus();
+  } else if (meetingStatus) {
+    const meeting = writeDay(selected).meetings.find(entry => entry.id === meetingStatus);
+    if (meeting) {
+      meeting.status = meeting.status === 'p' ? 'c' : 'p';
+      persist();
+      render();
+    }
+  } else if (meetingEdit) {
+    editingMeeting = meetingEdit;
+    render();
+    $('#meeting-title').focus();
+  } else {
+    switch (button.id) {
+      case 'schedule-activity': {
+        const available = monthActivities(monthOf(selected));
+        activeCell = null;
+        $('#cell-title').textContent = 'Add or reschedule an activity';
+        $('#cell-date').textContent = dayLabel(localDate(selected));
+        $('#cell-actions').innerHTML = '<label class="field">Activity<select id="pick-activity">' +
+          available.map(row => '<option value="' + row.id + '">' + esc(row.name) + '</option>').join('') +
+          '</select></label><button type="button" id="open-picked">Continue</button>';
+        $('#open-picked').addEventListener('click', () => {
+          const row = available.find(item => item.id === $('#pick-activity').value);
+          $('#cell-dialog').close();
+          openCell(row, selected);
+        });
+        $('#cell-dialog').showModal();
+        break;
+      }
+      case 'cancel-meeting': editingMeeting = null; render(); break;
+      case 'remove-meeting': {
+        const day = writeDay(selected);
+        day.meetings = day.meetings.filter(entry => entry.id !== editingMeeting);
+        editingMeeting = null;
+        persist();
+        render();
+        break;
+      }
+      case 'new-activity': editing = 'new'; render(); $('#activity-name').focus(); break;
+      case 'cancel-activity': editing = null; render(); break;
+      case 'remove-activity':
+        if (window.confirm('Remove this activity from the selected month and future months that have not been started?')) {
+          const month = monthOf(selected);
+          state.activityMonths[month] = lockMonth(month).filter(item => item.id !== editing);
+          editing = null;
+          persist();
+          render();
+        }
+        break;
+      case 'download-backup': downloadBackup(); break;
+      case 'restore-backup': $('#backup-file').click(); break;
+    }
+  }
+});
+
+$('#content').addEventListener('submit', event => {
+  event.preventDefault();
+  if (event.target.id === 'meeting-form') {
+    const title = $('#meeting-title').value.trim();
+    if (!title) { $('#meeting-title').focus(); return; }
+    const meetings = writeDay(selected).meetings;
+    let meeting = meetings.find(entry => entry.id === editingMeeting);
+    if (!meeting) {
+      meeting = { id:id(), status:'p' };
+      meetings.push(meeting);
+    }
+    meeting.time = $('#meeting-time').value;
+    meeting.title = title;
+    editingMeeting = null;
+    persist();
+    render();
+    $('#meeting-title').focus();
+  }
+  if (event.target.id === 'activity-form') {
+    const rule = $('#activity-rule').value;
+    const name = $('#activity-name').value.trim();
+    const weekdays = [...event.target.querySelectorAll('[name=weekday]:checked')].map(input => Number(input.value));
+    const anchor = $('#activity-anchor').value;
+    const week = Number($('#activity-week').value) || 1;
+    const error = !name ? 'Enter an activity name.' :
+      (['weekly','alternate','nth','last'].includes(rule) && !weekdays.length) ? 'Choose at least one weekday.' :
+      (rule === 'alternate' && !/^(19|20|21)[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(anchor)) ?
+        'Choose a date in a scheduled week between 1900 and 2199.' : '';
+    if (error) { $('#activity-error').textContent = error; return; }
+    const rows = lockMonth(monthOf(selected));
+    const activity = {
+      id:editing === 'new' ? id() : editing,
+      name, time:$('#activity-time').value.trim(), section:Number($('#activity-section').value),
+      rule, weekdays, anchor, week
+    };
+    const index = rows.findIndex(row => row.id === editing);
+    if (index < 0) rows.push(activity);
+    else rows[index] = activity;
+    editing = null;
+    persist();
+    render();
+  }
+  if (event.target.id === 'profile-form') {
+    state.profile = Object.fromEntries(['owner','role','organization'].map(key => [key, $('#' + key).value.trim()]));
+    persist();
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
