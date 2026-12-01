@@ -10,7 +10,68 @@
 @media(max-width:770px){.daily-grid{grid-template-columns:1fr}.hero{align-items:start}.saved{display:block}.card-head,.card-body{padding:.7rem .75rem}.editor td,.editor th{padding:.35rem .2rem}}
 @page{size:letter landscape;margin:.4in}
 @media print{
+#seasonal-strip,#seasonal-particles{display:none!important}
 html,body{background:white;color:black}#app,dialog{display:none!important}.report{display:block;font:8pt Arial,sans-serif;color:black;print-color-adjust:exact;-webkit-print-color-adjust:exact}.report *{border-radius:0}.report h1{border:1px solid black;text-align:center;margin:0;padding:4pt;font-size:14pt}.report-banner{display:flex;justify-content:space-between;gap:10pt;background:#00aede;color:white;padding:4pt 8pt;font-weight:bold}.report-banner em{font-size:12pt}.report-meta{display:flex;justify-content:space-around;margin:4pt 0 10pt;gap:5pt}.report table{width:100%;table-layout:fixed;border-collapse:collapse}.report .print-grid{font-size:6.6pt;line-height:1.08}.report .print-grid th,.report .print-grid td{border:.55pt solid black;padding:1.1pt .3pt;text-align:center}.report .print-grid td.name,.report .print-grid th.name{text-align:left;padding-left:2pt;overflow-wrap:anywhere}.report .print-grid .group th{text-align:left;background:#bee4f3;border-top:1.3pt solid black;padding:2.1pt}.report th{background:#ddd}.report .print-grid .week-start{border-left:1pt solid black!important}.report .print-grid .p,.report .log-grid .p{background:#fff83a;color:black}.report .print-grid .c,.report .log-grid .c{background:#93d14b;color:black}.report .print-grid .x{background:#ed1b2f;color:white}.report .print-grid .w{background:#00a8df;color:white}.report .holiday{background:#7030a0;color:white}.report .leave{background:#ffc000;color:black}.report .off,.report .outside{background:#868686;color:white}.report .legend{gap:7pt;margin-top:4pt;font-size:7pt}.report .legend span{padding:1pt 2pt}.report .log-report{break-before:page}.report .log-grid{font-size:7.3pt;line-height:1.18}.report .log-grid th,.report .log-grid td{border:.65pt solid black;padding:2pt;vertical-align:top;overflow-wrap:anywhere}.report .log-grid th[scope=row]{background:#bee4f3;vertical-align:middle}.report .log-grid thead{display:table-header-group}.report .log-grid .note{white-space:pre-wrap}.report .log-grid .meeting{margin-bottom:1pt;padding:1pt}.report .log-grid tbody tr{height:1.35in}.report .log-grid tbody tr{break-inside:avoid}.report .log-grid td .day-label{display:block;font-size:6pt;color:#444;margin-bottom:2pt}.report .log-grid td.holiday .day-label,.report .log-grid td.off .day-label{color:white}.report .print-grid tr{break-inside:avoid}
+}
+@media screen {
+html[data-theme="dark"]{--ink:#e8eef5;--muted:#aab9ca;--line:#405166;--accent:#83d8b6;--wash:#293b4c;--page:#141c28;--surface:#202b3b;--hover:#34475a;--header:#101722;color:var(--ink);background:var(--page);color-scheme:dark}
+html[data-theme="christmas"]{--ink:#263b31;--muted:#665e53;--line:#dfcdb4;--accent:#a12435;--wash:#f2e5dc;--page:#f9f3eb;--surface:#fffdfa;--hover:#e5d7c6;--header:#174b36;color:var(--ink);background:var(--page);color-scheme:light}
+html[data-theme="thanksgiving"]{--ink:#492b38;--muted:#755560;--line:#ddc5ae;--accent:#85364c;--wash:#f3e4ce;--page:#fbf2e1;--surface:#fffaf0;--hover:#ead5ac;--header:#63283e;color:var(--ink);background:var(--page);color-scheme:light}
+html[data-theme="winter"]{--ink:#203c58;--muted:#526e89;--line:#bfd4e9;--accent:#28669b;--wash:#e0edf9;--page:#e7f0fa;--surface:#f8fcff;--hover:#c8dff2;--header:#24466b;color:var(--ink);background:var(--page);color-scheme:light}
+html[data-theme="spring"]{--ink:#354b32;--muted:#536b50;--line:#d2e4cb;--accent:#913963;--wash:#e4efdb;--page:#edf5e9;--surface:#fffdfd;--hover:#d6e8c9;--header:#496e46;color:var(--ink);background:var(--page);color-scheme:light}
+html[data-theme="summer"]{--ink:#234c58;--muted:#526b70;--line:#e9d7a9;--accent:#98600d;--wash:#fff0c8;--page:#fff3d6;--surface:#fffdf4;--hover:#f0dfb0;--header:#116e83;color:var(--ink);background:var(--page);color-scheme:light}
+html[data-theme="fall"]{--ink:#453b2c;--muted:#6d604b;--line:#d9bda0;--accent:#a04720;--wash:#f2dfc7;--page:#f6e7d4;--surface:#fff8ef;--hover:#e9c49e;--header:#354d37;color:var(--ink);background:var(--page);color-scheme:light}
+html[data-theme="halloween"]{--ink:#fff0e0;--muted:#c1accf;--line:#554362;--accent:#ffb36c;--wash:#44334f;--page:#211a2d;--surface:#30263e;--hover:#51405d;--header:#17121e;color:var(--ink);background:var(--page);color-scheme:dark}
+html[data-theme="patriotic"]{--ink:#233c5e;--muted:#536b85;--line:#ccd7e6;--accent:#ad293c;--wash:#e4eaf4;--page:#edf1f8;--surface:#ffffff;--hover:#d5e0ef;--header:#18365d;color:var(--ink);background:var(--page);color-scheme:light}
+html[data-theme]:not([data-theme="original"]) :is(button,input,select,textarea,dialog,.card,.tracker .task){background:var(--surface);border-color:var(--line)}
+html[data-theme]:not([data-theme="original"]) :is(button:hover,.log-row,.tracker thead th,.tracker thead .task){background:var(--wash)}
+html[data-theme]:not([data-theme="original"]) .tracker .group th{background:var(--hover);color:var(--ink)}
+html[data-theme]:not([data-theme="original"]) .tracker :is(th,td),html[data-theme]:not([data-theme="original"]) .activity{border-color:var(--line)}
+html[data-theme]:not([data-theme="original"]) .tracker .outside{background:var(--hover)}
+html[data-theme]:not([data-theme="original"]) .tracker button.cell{background:var(--status-bg,var(--surface));color:var(--status-ink,var(--ink))}
+html[data-theme]:not([data-theme="original"]) .status-group button[aria-pressed=true]{background:var(--status-bg);color:var(--status-ink)}
+html[data-theme]:not([data-theme="original"]) .nav button{background:transparent;border-color:transparent}
+html[data-theme]:not([data-theme="original"]) .nav button[aria-current=true]{border-bottom-color:var(--accent);color:var(--accent)}
+html[data-theme]:not([data-theme="original"]) header{background:var(--header);color:white}
+html[data-theme]:not([data-theme="original"]) header :is(.brand-sub,.saved){color:#fff}
+html[data-theme]:not([data-theme="original"]) header .saved.problem{color:#ffb4b4}
+html[data-theme]:not([data-theme="original"]) header select{color:var(--ink)}
+html[data-theme]:not([data-theme="original"]) :is(button.primary,.mark){background:var(--accent);color:white;border-color:var(--accent)}
+html:is([data-theme="dark"],[data-theme="halloween"]) :is(button.primary,.mark){color:#14212b}
+html:is([data-theme="dark"],[data-theme="halloween"]) :is(.error,.saved.problem){color:#ffb4b4}
+html[data-theme]:not([data-theme="original"]) button.primary:hover{filter:brightness(.9)}
+html[data-theme]:not([data-theme="original"]) button.primary{background:var(--accent);border-color:var(--accent);color:white}
+html[data-theme]:not([data-theme="original"]) button.primary:hover{background:var(--accent);filter:brightness(.9)}
+html[data-theme]:not([data-theme="original"]):is([data-theme="dark"],[data-theme="halloween"]) button.primary{color:#14212b}
+html[data-theme]:not([data-theme="original"]) .nav button{background:transparent;border-color:transparent}
+html[data-theme]:not([data-theme="original"]) .nav button[aria-current=true]{border-bottom-color:var(--accent)}
+html[data-theme]:not([data-theme="original"]) .tracker button.cell{background:var(--status-bg,var(--surface));color:var(--status-ink,var(--ink))}
+#pdf-button{background:var(--accent);border-color:var(--accent);color:#fff}
+#pdf-button:hover{background:var(--accent);filter:brightness(.9)}
+html:is([data-theme="dark"],[data-theme="halloween"]) #pdf-button{color:#14212b}
+#seasonal-strip{display:flex;justify-content:space-evenly;align-items:center;gap:.4rem;height:30px;overflow:hidden;border-top:1px solid #ffffff30;background:var(--header);pointer-events:none;font-size:17px}
+#seasonal-strip span{flex:none}
+html[data-theme="christmas"] #seasonal-strip span{width:10px;height:15px;border-radius:45% 45% 55% 55%;background:var(--bulb);box-shadow:0 0 8px var(--bulb);position:relative}
+html[data-theme="christmas"] #seasonal-strip span::before{content:"";position:absolute;top:-3px;left:2px;width:6px;height:4px;background:#a5b6a0}
+html[data-theme="patriotic"] #seasonal-strip{background:repeating-linear-gradient(0deg,#a92538 0 5px,#fff 5px 10px);color:#18365d;text-shadow:0 0 3px white}
+#seasonal-particles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+#seasonal-particles span{position:absolute;top:-2rem;left:var(--left);font-size:var(--size);opacity:.42;animation:seasonal-drift var(--duration) linear infinite;animation-delay:var(--delay)}
+@keyframes seasonal-drift{from{transform:translate(0,-3vh) rotate(0deg)}to{transform:translate(var(--drift),110vh) rotate(220deg)}}
+@media(prefers-reduced-motion:reduce){#seasonal-particles{display:none!important}}
+html:is([data-theme="dark"],[data-theme="halloween"]) :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+html[data-theme]:not([data-theme="original"]) .nav button{background:transparent!important;border-color:transparent}
+html[data-theme]:not([data-theme="original"]) .nav button[aria-current=true]{border-bottom-color:var(--accent)}
+html[data-theme="thanksgiving"] #seasonal-strip{position:relative}
+html[data-theme="thanksgiving"] #seasonal-strip .turkey-walker{position:absolute;left:0;top:1px;font-size:22px;animation:turkey-walk 19s linear infinite;animation-delay:var(--delay)}
+.turkey-walker b{display:inline-block;font-weight:normal;animation:turkey-bob .48s ease-in-out infinite alternate}
+@keyframes turkey-walk{0%{left:-35px;transform:scaleX(-1)}49%{transform:scaleX(-1)}50%{left:100%;transform:scaleX(1)}99%{transform:scaleX(1)}100%{left:-35px;transform:scaleX(-1)}}
+@keyframes turkey-bob{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-3px) rotate(7deg)}}
+html[data-theme="patriotic"] #seasonal-particles .firework{position:absolute;top:var(--top);left:var(--left);width:0;height:0;opacity:1;animation:none}
+#seasonal-particles .firework i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--spark);box-shadow:0 0 5px var(--spark);animation:firework-burst 5s ease-out infinite;animation-delay:var(--delay)}
+@keyframes firework-burst{0%,12%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:.9}43%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:.85}65%,100%{transform:translate(var(--dx),var(--dy)) scale(.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){#seasonal-strip .turkey-walker,#seasonal-strip .turkey-walker b{animation:none!important}#seasonal-strip .turkey-walker{display:none}}
+.theme-control{display:flex;align-items:center;gap:.4rem;font-size:.85rem}
+.theme-control select{max-width:12rem}
 }
 </style>
 </head>
@@ -18,8 +79,8 @@ html,body{background:white;color:black}#app,dialog{display:none!important}.repor
 <div id="app">
 <header><div class="bar">
 <div class="identity"><span class="mark" aria-hidden="true">✓</span><div><h1>Leader Standard Work</h1><span class="brand-sub" id="identity"></span></div></div>
-<div class="actions"><span class="saved" id="save-state" role="status"></span><button type="button" class="primary" id="pdf-button">Export PDF</button></div>
-</div></header>
+<div class="actions"><label class="theme-control">Theme <select id="theme-choice"><option value="original">Original</option><option value="dark">Dark mode</option><option value="christmas">Christmas</option><option value="thanksgiving">Thanksgiving</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option><option value="halloween">Halloween</option><option value="patriotic">Patriotic</option><option value="system">System light/dark</option><option value="auto">Automatic seasonal</option></select></label><label class="theme-control"><input type="checkbox" id="decor-choice" checked> Decorations</label><span class="saved" id="save-state" role="status"></span><button type="button" class="primary" id="pdf-button">Export PDF</button></div>
+</div><div id="seasonal-strip" aria-hidden="true" hidden></div></header>
 <main>
 <div class="hero"><div><h2 id="view-title"></h2><p class="muted" id="view-caption"></p></div>
 <div class="date-controls"><button type="button" id="prev" aria-label="Previous date">‹</button><input id="date-selection" aria-label="Date"><button type="button" id="next" aria-label="Next date">›</button><button type="button" id="today">Today</button></div></div>
@@ -28,9 +89,116 @@ html,body{background:white;color:black}#app,dialog{display:none!important}.repor
 </main>
 </div>
 <dialog id="cell-dialog" aria-labelledby="cell-title"><h3 id="cell-title"></h3><p id="cell-date" class="muted"></p><div id="cell-actions" class="actions"></div><div class="actions"><button type="button" id="close-cell">Cancel</button></div></dialog>
-<div id="report" class="report"></div>
+<div id="seasonal-particles" aria-hidden="true" hidden></div><div id="report" class="report"></div>
 <script>
 'use strict';
+
+// Appearance is independent of workspace data and backups.
+const themeKey = 'leader-standard-work.theme.v1';
+const themeChoice = document.getElementById('theme-choice');
+const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+const themeIcons = {"original":"✓","dark":"☾","christmas":"🎄","thanksgiving":"🦃","winter":"❄","spring":"🌷","summer":"☀","fall":"🍂","halloween":"🎃","patriotic":"★"};
+function seasonalTheme(date) {
+  const m = date.getMonth()+1, d = date.getDate();
+  if(m===12) return 'christmas';
+  if(m===11) return 'thanksgiving';
+  if(m===10) return 'halloween';
+  if(m===7 && d<=7) return 'patriotic';
+  if(m<=2) return 'winter';
+  if(m<=5) return 'spring';
+  if(m<=8) return 'summer';
+  return 'fall';
+}
+const decorKey = 'leader-standard-work.decorations.v1';
+const decorChoice = document.getElementById('decor-choice');
+const seasonalStrip = document.getElementById('seasonal-strip');
+const seasonalParticles = document.getElementById('seasonal-particles');
+const decorSets = {
+ christmas:['🎄','❄'], thanksgiving:['🦃 🌾 🎃 🌽',''], winter:['❄ ✧ ❅','❄'], spring:['🌷 🌸 🦋 🌼','🌸'], summer:['☀️ 🌴 🌊 🐚',''], fall:['🍁 🍂 🌰','🍁 🍂'], halloween:['🎃 🕸️ 🦇 👻','🦇'], patriotic:['★ ☆ ★','']
+};
+let renderedDecor = '';
+function applyDecor(theme) {
+ const key = decorChoice.checked && Object.hasOwn(decorSets,theme) ? theme : '';
+ if(key===renderedDecor) return;
+ renderedDecor=key;
+ seasonalStrip.replaceChildren(); seasonalParticles.replaceChildren();
+ seasonalStrip.hidden=!key; seasonalParticles.hidden=true;
+ if(!key) return;
+ const [icons,particles]=decorSets[key];
+ const symbols=icons.split(' ');
+ const bulbs=['#ff5264','#ffd65c','#60d69a','#63baff','#fff4d0'];
+ for(let i=0;i<24;i++){
+   const el=document.createElement('span');
+   if(key==='christmas') el.style.setProperty('--bulb',bulbs[i%bulbs.length]);
+   else el.textContent=symbols[i%symbols.length];
+   seasonalStrip.append(el);
+ }
+ if(key==='thanksgiving'){
+   for(let i=0;i<3;i++){
+     const walker=document.createElement('span');
+     walker.className='turkey-walker';
+     walker.style.setProperty('--delay',(-i*6)+'s');
+     const bird=document.createElement('b');bird.textContent='🦃';walker.append(bird);seasonalStrip.append(walker);
+   }
+ }
+ if(key==='patriotic'){
+   seasonalParticles.hidden=false;
+   const colors=['#d92e42','#ffffff','#2865c7','#e5b83d'];
+   for(let i=0;i<6;i++){
+     const burst=document.createElement('span');burst.className='firework';
+     burst.style.setProperty('--left',i%2===0?'3%':'97%');
+     burst.style.setProperty('--top',(18+Math.floor(i/2)*32)+'%');
+     for(let j=0;j<16;j++){
+       const spark=document.createElement('i'), angle=j*Math.PI/8, radius=24+(j%3)*7;
+       spark.style.setProperty('--dx',Math.cos(angle)*radius+'px');
+       spark.style.setProperty('--dy',Math.sin(angle)*radius+'px');
+       spark.style.setProperty('--spark',colors[(i+j)%colors.length]);
+       spark.style.setProperty('--delay',(-i*.83)+'s');
+       burst.append(spark);
+     }
+     seasonalParticles.append(burst);
+   }
+ }
+ if(particles){
+   seasonalParticles.hidden=false;
+   const symbols=particles.split(' ');
+   for(let i=0;i<10;i++){
+     const el=document.createElement('span');
+     el.textContent=symbols[i%symbols.length];
+     el.style.setProperty('--left',(i%2===0?1+i%3:96-i%3)+'%');
+     el.style.setProperty('--size',(12+i%4*4)+'px');
+     el.style.setProperty('--duration',(15+i%5*3)+'s');
+     el.style.setProperty('--delay',(-i*3)+'s');
+     el.style.setProperty('--drift',(i%2===0?18:-18)+'px');
+     seasonalParticles.append(el);
+   }
+ }
+}
+try { decorChoice.checked=localStorage.getItem(decorKey)!=='off'; } catch {}
+decorChoice.addEventListener('change',()=>{
+ try {localStorage.setItem(decorKey,decorChoice.checked?'on':'off');} catch {}
+ applyTheme();
+});
+function applyTheme() {
+  const choice = themeChoice.value;
+  const theme = choice==='system' ? (themeMedia.matches?'dark':'original') : choice==='auto' ? seasonalTheme(new Date()) : choice;
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('.mark').textContent = themeIcons[theme] || '✓';
+  applyDecor(theme);
+}
+try {
+  const savedTheme = localStorage.getItem(themeKey);
+  if(Array.from(themeChoice.options).some(o=>o.value===savedTheme)) themeChoice.value=savedTheme;
+} catch {}
+themeChoice.addEventListener('change', () => {
+  applyTheme();
+  try { localStorage.setItem(themeKey,themeChoice.value); } catch {}
+});
+themeMedia.addEventListener('change', applyTheme);
+window.addEventListener('focus', applyTheme);
+setInterval(()=>{if(themeChoice.value==='auto') applyTheme();},60000);
+applyTheme();
+
 
 const sections = [
   'Daily activities', 'Weekly activities', 'Biweekly & monthly activities', 'Additional short-term recurring'
