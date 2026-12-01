@@ -166,7 +166,7 @@ function applyDecor(theme) {
      const el=document.createElement('span');
      el.textContent=symbols[i%symbols.length];
      el.style.setProperty('--left',(i%2===0?1+i%3:96-i%3)+'%');
-     el.style.setProperty('--size',(12+i%4*4)+'px');
+     el.style.setProperty('--size',((12+i%4*4)*(key==='winter'||key==='christmas'?2:1))+'px');
      el.style.setProperty('--duration',(15+i%5*3)+'s');
      el.style.setProperty('--delay',(-i*3)+'s');
      el.style.setProperty('--drift',(i%2===0?18:-18)+'px');
