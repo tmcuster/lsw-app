@@ -736,7 +736,7 @@ function renderSettings() {
   $('#content').innerHTML = `
     <div class="editor">
       <section class="card"><div class="card-head"><h3>Activities for ${esc(monthLabel(month))}</h3><button type="button" id="new-activity">Add activity</button></div>
-        <div class="card-body"><p class="muted">Recurring activities carry forward to future months that haven’t been started. Short-term activities stay in this month.</p></div>
+        <div class="card-body"><p class="muted">Recurring activities can be saved to this month only or to this month and all future months, including months already started. Short-term activities stay in this month.</p></div>
         ${editing !== null ? `<div class="card-body">
           <form id="activity-form">
             <div class="field"><label for="activity-name">Activity</label><input id="activity-name" value="${esc(activity.name)}" required maxlength="180"></div>
@@ -752,6 +752,7 @@ function renderSettings() {
             </div></div>
             <label id="anchor-field">Date in a scheduled week <input id="activity-anchor" type="date" value="${esc(activity.anchor || selected)}"></label>
             <label id="week-field">Calendar week <input id="activity-week" type="number" min="1" max="6" value="${activity.week}"></label>
+            <label id="activity-scope-field">Apply changes to <select id="activity-scope"><option value="future" selected>Current month and all future months</option><option value="month">Current month only</option></select></label>
             <div class="actions"><button id="save-activity-button" class="primary" type="submit">Save activity</button><button type="button" id="cancel-activity">Cancel</button>
               ${editing !== 'new' ? '<button type="button" id="remove-activity">Remove activity</button>' : ''}</div>
             <p id="activity-error" class="error" role="alert"></p>
@@ -784,6 +785,7 @@ function updateRuleFields() {
   $('#weekday-field').hidden = !['weekly','alternate','nth','last'].includes(rule);
   $('#anchor-field').hidden = rule !== 'alternate';
   $('#week-field').hidden = rule !== 'nth';
+  $('#activity-scope-field').hidden = Number($('#activity-section').value)===3 || rule==='manual';
   $('#nonworking-field').hidden = !['weekly','alternate','nth','last'].includes(rule);
 }
 
@@ -969,7 +971,7 @@ $('#content').addEventListener('change', event => {
       render();
       $('#day-kind').focus();
       break;
-    case 'activity-rule': updateRuleFields(); break;
+    case 'activity-section': case 'activity-rule': updateRuleFields(); break;
     case 'backup-file': restoreBackup(event.target.files[0]); event.target.value = ''; break;
   }
 });
@@ -1110,9 +1112,29 @@ $('#content').addEventListener('submit', event => {
       name, schedule:v, time:scheduleLabel(v)||rows.find(row=>row.id===editing)?.time||'', section:Number($('#activity-section').value),
       rule, weekdays, anchor, week, nonworking:['weekly','alternate','nth','last'].includes(rule)?$('#activity-nonworking').value:'none'
     };
+    const month=monthOf(selected);
     const index = rows.findIndex(row => row.id === editing);
+    const original=rows[index];
+    const recurring=activity.section!==3&&activity.rule!=='manual';
+    const future=recurring&&$('#activity-scope').value==='future';
+    if(recurring&&!future&&month<'2199-12') lockMonth(nextMonth(month,1));
     if (index < 0) rows.push(activity);
     else rows[index] = activity;
+    if(future){
+      for(const key of Object.keys(state.activityMonths).filter(k=>k>month).sort()){
+        const target=state.activityMonths[key];
+        let i=target.findIndex(row=>row.id===activity.id);
+        if(i<0){
+          const names=new Set([activity.name,original?.name].filter(Boolean).map(n=>n.trim().toLowerCase()));
+          const matches=target.map((row,j)=>({row,j})).filter(({row})=>row.section!==3&&names.has(row.name.trim().toLowerCase()));
+          if(matches.length>1) continue;
+          if(matches.length===1) i=matches[0].j;
+        }
+        if(i<0) target.push(structuredClone(activity));
+        else target[i]={...structuredClone(activity),id:target[i].id};
+        state.updated[key]=new Date().toISOString();
+      }
+    }
     editing = null;
     persist();
     render();
