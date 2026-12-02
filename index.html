@@ -697,7 +697,7 @@ function printTracker(month, weeks) {
   const rows = monthActivities(month);
   const updated = state.updated[month];
   const updatedText = updated ? formatDate(new Date(updated), { dateStyle:'short', timeStyle:'short' }) : '';
-  const minimumRows = [9,10,7,2];
+  
   const colgroup = '<colgroup><col style="width:33%"><col style="width:7%">' +
     dates.map(() => '<col>').join('') + '</colgroup>';
   const weekHeaders = weeks.map((_, i) => '<th class="week-start" colspan="7">Week ' + (i + 1) + '</th>').join('');
@@ -706,7 +706,7 @@ function printTracker(month, weeks) {
     const activities = rows.filter(activity => activity.section === index);
     const group = '<tr class="group"><th colspan="' + cols + '">' + esc(section) + '</th></tr>' +
       '<tr><th class="name">CRITICAL ACTIVITY</th><th>' + ['HOUR','HOUR','DAY','DAY / HOUR'][index] + '</th>' + headers + '</tr>';
-    const entries = Array.from({ length:Math.max(minimumRows[index], activities.length) }, (_, i) => activities[i]);
+    const entries = Array.from({ length:activities.length + 1 }, (_, i) => activities[i]);
     return group + entries.map(activity =>
       '<tr><td class="name">' + esc(activity?.name) + '</td><td>' + esc(standardLabel(activity)) + '</td>' +
       dates.map(({ key, outside, first }) => {
