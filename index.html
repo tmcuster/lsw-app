@@ -431,10 +431,11 @@ function lockMonth(month) {
 }
 
 const emptyDay = { kind:'', notes:'', marks:{}, meetings:[] };
-const dayData = key => state.days[key] || emptyDay;
+const defaultDayKind = key => [0,6].includes(localDate(key).getDay()) ? 'off' : '';
+const dayData = key => state.days[key] || {...emptyDay,kind:defaultDayKind(key)};
 function writeDay(key) {
   lockMonth(monthOf(key));
-  return state.days[key] ||= { kind:'', notes:'', marks:{}, meetings:[] };
+  return state.days[key] ||= { kind:defaultDayKind(key), notes:'', marks:{}, meetings:[] };
 }
 
 function calendar(month) {
@@ -452,7 +453,7 @@ function calendar(month) {
 }
 
 function isWorkday(date) {
-  return date.getDay() >= 1 && date.getDay() <= 5 && !dayData(dateKey(date)).kind;
+  return !dayData(dateKey(date)).kind;
 }
 
 function planned(activity, key) {
