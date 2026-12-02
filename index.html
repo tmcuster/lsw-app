@@ -531,7 +531,7 @@ function renderDay() {
   }).join('');
   const occurrence=due.find(row=>row.id===editingOccurrence);
   const occurrenceEditor=occurrence?`<form id="occurrence-form"><h3>Edit time for ${esc(occurrence.name)}</h3><p class="muted">${esc(dayLabel(localDate(selected)))} only</p>${timeFields('occ',occurrenceSchedule(occurrence,selected))}<div class="actions"><button type="submit">Save this occurrence</button><label>Reschedule to <input type="date" id="occ-destination" min="${esc(dateKey(shift(localDate(selected),1)))}" max="2199-12-31"></label><button type="submit" value="reschedule">Reschedule this occurrence</button><button type="button" id="cancel-occurrence">Cancel</button><button type="button" id="restore-occurrence">Restore standard time</button></div><p id="occ-error" class="error" role="alert"></p></form>`:'';
-  const meetings = sortedMeetings.map(entry =>
+  const meetings = sortedMeetings.filter(entry => entry.include === false).map(entry =>
     '<div class="log-row"><button type="button" class="pill ' + entry.status + '" data-meeting-status="' + entry.id +
     '" aria-label="' + esc((entry.status === 'c' ? 'Mark planned: ' : 'Mark completed: ') + entry.title) +
     '">' + (entry.status === 'c' ? '✓' : 'Plan') + '</button><span>' +
