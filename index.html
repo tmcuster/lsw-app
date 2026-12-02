@@ -77,6 +77,24 @@ html[data-theme="patriotic"] #seasonal-particles .firework{position:absolute;top
 .theme-control select{max-width:12rem}
 }
 .activity{grid-template-columns:48px 48px minmax(0,1fr) auto auto;gap:.4rem}.activity-head{font-size:.78rem;color:var(--muted)}.time-picks{display:flex;gap:.6rem;flex-wrap:wrap;margin:.4rem 0}.time-picks label{display:flex;align-items:center;gap:.3rem}.meeting-form{display:flex;flex-wrap:wrap}.meeting-form #meeting-title{flex:1 1 100%}.activity-time-cell{font-variant-numeric:tabular-nums;font-size:.85rem}.daily-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}@media(max-width:950px){.daily-grid{grid-template-columns:1fr}}@media(max-width:500px){.activity{grid-template-columns:42px 42px minmax(0,1fr) auto}.activity .status-group{grid-column:3 / 5}.activity-head .status-group{display:none}}
+
+@media screen {
+  .bar,main{width:100%;max-width:none;padding-inline:clamp(1rem,5vw,12rem)}
+  .activity{grid-template-columns:3.2rem 3.2rem minmax(0,1fr) auto auto}
+  .meeting-form input[type=checkbox]{width:auto;min-width:auto}
+  .meeting-form>label{display:flex;align-items:center;gap:.4rem}
+  @media(min-width:1600px){
+    :root{font-size:clamp(15px,0.94vw,22px)}
+    .daily-grid{gap:1.4rem;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}
+    .editor .card-body{max-width:60rem}
+    .tracker .task{width:15rem;min-width:15rem;max-width:15rem}
+    .tracker .when{width:5.2rem;min-width:5.2rem}
+    .tracker button.cell{min-height:1.9rem}
+    .mark{width:2.6rem;height:2.6rem}
+  }
+  @media(max-width:950px){.bar,main{padding-inline:1rem}.daily-grid{grid-template-columns:1fr}}
+  @media(max-width:500px){.activity{grid-template-columns:2.8rem 2.8rem minmax(0,1fr) auto}.activity .status-group{grid-column:3 / 5}.nav{flex-wrap:wrap}.activity-name{overflow-wrap:anywhere}}
+}
 </style>
 </head>
 <body>
