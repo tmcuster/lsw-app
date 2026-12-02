@@ -76,6 +76,7 @@ html[data-theme="patriotic"] #seasonal-particles .firework{position:absolute;top
 .theme-control{display:flex;align-items:center;gap:.4rem;font-size:.85rem}
 .theme-control select{max-width:12rem}
 }
+.activity{grid-template-columns:48px 48px minmax(0,1fr) auto auto;gap:.4rem}.activity-head{font-size:.78rem;color:var(--muted)}.time-picks{display:flex;gap:.6rem;flex-wrap:wrap;margin:.4rem 0}.time-picks label{display:flex;align-items:center;gap:.3rem}.meeting-form{display:flex;flex-wrap:wrap}.meeting-form #meeting-title{flex:1 1 100%}.activity-time-cell{font-variant-numeric:tabular-nums;font-size:.85rem}.daily-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}@media(max-width:950px){.daily-grid{grid-template-columns:1fr}}@media(max-width:500px){.activity{grid-template-columns:42px 42px minmax(0,1fr) auto}.activity .status-group{grid-column:3 / 5}.activity-head .status-group{display:none}}
 </style>
 </head>
 <body>
@@ -259,6 +260,34 @@ let view = 'day';
 let editing = null;
 let editingMeeting = null;
 let activeCell = null;
+let editingOccurrence = null;
+const validClock = v => typeof v==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
+function validSchedule(v){return v && typeof v==='object' && (v.start==='all'||v.start===''||validClock(v.start)) && (v.end===''||(validClock(v.start)&&validClock(v.end)&&v.end>v.start));}
+function scheduleOf(row){
+ if(validSchedule(row?.schedule)) return row.schedule;
+ const raw=row?.time||'';
+ if(/^all\s*day$/i.test(raw.trim())) return {start:'all',end:''};
+ const match=raw.match(/^\s*(\d{2}):?(\d{2})(?:\s*[-–—]\s*(\d{2}):?(\d{2}))?\s*$/)||row?.name?.match(/\((\d{2}):?(\d{2})\)\s*$/);
+ if(match){const v={start:match[1]+':'+match[2],end:match[3]?match[3]+':'+match[4]:''};if(validSchedule(v))return v;}
+ return {start:'',end:''};
+}
+function occurrenceSchedule(row,key){return dayData(key).times?.[row.id]||scheduleOf(row);}
+function timeText(v){return v==='all'?'All Day':v.replace(':','');}
+function scheduleLabel(v){return [timeText(v.start),timeText(v.end)].filter(Boolean).join('–');}
+function standardLabel(row){return row ? scheduleLabel(scheduleOf(row))||row.time : '';}
+function sortTime(v){return v.start==='all'?'00:00!':v.start?'1'+v.start:'9';}
+function timeFields(prefix,v){
+ const opts=(values,selected)=>values.map(([value,label])=>'<option value="'+value+'"'+(value===selected?' selected':'')+'>'+label+'</option>').join('');
+ const hours=Array.from({length:24},(_,i)=>[pad(i),pad(i)]);
+ const mins=Array.from({length:12},(_,i)=>pad(i*5));
+ const minuteOpts=t=>opts([...new Set([...mins,t||'00'])].sort().map(x=>[x,x]),t||'00');
+ const start=v.start==='all'?'all':v.start.slice(0,2);
+ return '<div class="time-picks" data-time-prefix="'+prefix+'"><label>Start <select aria-label="Start hour" id="'+prefix+'-sh">'+opts([['','Unassigned'],['all','All Day'],...hours],start)+'</select><select aria-label="Start minute" id="'+prefix+'-sm" '+(!start||start==='all'?'disabled':'')+'>'+minuteOpts(v.start.slice(3))+'</select></label><label>End <select aria-label="End hour" id="'+prefix+'-eh" '+(!start||start==='all'?'disabled':'')+'>'+opts([['','None'],...hours],v.end.slice(0,2))+'</select><select aria-label="End minute" id="'+prefix+'-em" '+(!v.end||!start||start==='all'?'disabled':'')+'>'+minuteOpts(v.end.slice(3))+'</select></label></div>';
+}
+function syncTimes(prefix){const sh=$('#'+prefix+'-sh'),sm=$('#'+prefix+'-sm'),eh=$('#'+prefix+'-eh'),em=$('#'+prefix+'-em');const off=!sh.value||sh.value==='all';sm.disabled=eh.disabled=off;if(off)eh.value='';em.disabled=off||!eh.value;}
+function readTimes(prefix){const sh=$('#'+prefix+'-sh').value,eh=$('#'+prefix+'-eh').value;return {start:sh==='all'||!sh?sh:sh+':'+$('#'+prefix+'-sm').value,end:sh&&sh!=='all'&&eh?eh+':'+$('#'+prefix+'-em').value:''};}
+function meetingButtons(entry){return Object.entries(statuses).map(([status,[label,title]])=>'<button type="button" class="'+status+'" data-meeting-mark="'+entry.id+'" data-value="'+status+'" aria-pressed="'+(entry.status===status)+'" title="'+esc(title)+'">'+label+'</button>').join('');}
+
 
 function validBackup(data) {
   const record = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -266,7 +295,7 @@ function validBackup(data) {
   const validKey = key => /^(19|20|21)\d\d-(0[1-9]|1[0-2])$/.test(key);
   const validDay = key => validKey(key.slice(0, 7)) && /^\d{4}-\d{2}-\d{2}$/.test(key) && dateKey(localDate(key)) === key;
   const validActivity = activity => record(activity) &&
-    valuesAreStrings(activity, ['id', 'name', 'time', 'rule', 'anchor']) &&
+    valuesAreStrings(activity, ['id', 'name', 'time', 'rule', 'anchor']) && (activity.schedule===undefined||validSchedule(activity.schedule)) &&
     /^[a-z0-9-]+$/.test(activity.id) && Object.hasOwn(recurrenceNames, activity.rule) &&
     Number.isInteger(activity.section) && activity.section >= 0 && activity.section < sections.length &&
     Number.isInteger(activity.week) && activity.week >= 1 && activity.week <= 6 &&
@@ -281,9 +310,9 @@ function validBackup(data) {
       (day.kind === '' || Object.hasOwn(dayKinds, day.kind)) &&
       record(day.marks) && Object.entries(day.marks).every(([activity, status]) =>
         /^[a-z0-9-]+$/.test(activity) && (status === 'skip' || Object.hasOwn(statuses, status))) &&
-      Array.isArray(day.meetings) && day.meetings.every(meeting =>
+      (day.times===undefined||(record(day.times)&&Object.entries(day.times).every(([k,v])=>/^[a-z0-9-]+$/.test(k)&&validSchedule(v)))) && Array.isArray(day.meetings) && day.meetings.every(meeting =>
         record(meeting) && valuesAreStrings(meeting, ['id','time','title','status']) &&
-        /^[a-z0-9-]+$/.test(meeting.id) && ['p','c'].includes(meeting.status)) &&
+        /^[a-z0-9-]+$/.test(meeting.id) && Object.hasOwn(statuses,meeting.status) && (meeting.schedule===undefined||validSchedule(meeting.schedule)) && (meeting.include===undefined||typeof meeting.include==='boolean')) &&
       new Set(day.meetings.map(meeting => meeting.id)).size === day.meetings.length) &&
     record(data.updated) && Object.entries(data.updated).every(([key, timestamp]) =>
       validKey(key) && typeof timestamp === 'string' && Number.isFinite(Date.parse(timestamp)));
@@ -409,21 +438,24 @@ function renderDay() {
     const status = statusFor(activity, selected);
     return status && status !== 'skip';
   });
-  const sortedMeetings = [...data.meetings].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+  const sortedMeetings = [...data.meetings].sort((a,b)=>sortTime(scheduleOf(a)).localeCompare(sortTime(scheduleOf(b))));
   const meeting = data.meetings.find(entry => entry.id === editingMeeting);
   const kindOptions = Object.entries(dayKinds).map(([key,label]) =>
     '<option value="' + key + '"' + (data.kind === key ? ' selected' : '') + '>' + label + '</option>'
   ).join('');
-  const activities = due.map(activity =>
-    '<div class="activity"><div><div class="activity-name">' + esc(activity.name) +
-    '</div><div class="activity-meta">' + esc([activity.time, sections[activity.section]].filter(Boolean).join(' · ')) +
-    '</div></div><div class="status-group">' + stateButtons(activity, selected) + '</div></div>'
-  ).join('');
+  const agenda=[...due.map(row=>({row,v:occurrenceSchedule(row,selected),meeting:false})),...data.meetings.filter(row=>row.include!==false).map(row=>({row,v:scheduleOf(row),meeting:true}))].sort((a,b)=>sortTime(a.v).localeCompare(sortTime(b.v)));
+  const activities=agenda.map(({row,v,meeting})=>{
+    const adjusted=!meeting&&Boolean(data.times?.[row.id]);
+    const legacy=!v.start?row.time:'';
+    return '<div class="activity"><span class="activity-time-cell">'+esc(timeText(v.start)||'—')+'</span><span class="activity-time-cell">'+esc(timeText(v.end)||'—')+'</span><div><div class="activity-name">'+esc(meeting?row.title:row.name.replace(/\\s*\\(\\d{2}:?\\d{2}\\)\\s*$/,''))+'</div><div class="activity-meta">'+esc(meeting?'Worklog':sections[row.section])+(legacy?' · '+esc(legacy):'')+(adjusted?' · Time adjusted':'')+'</div></div><div class="status-group">'+(meeting?meetingButtons(row):stateButtons(row,selected))+'</div><button type="button" '+(meeting?'data-meeting-edit':'data-occurrence-edit')+'="'+row.id+'" aria-label="Edit time" title="Edit time">✎</button></div>';
+  }).join('');
+  const occurrence=due.find(row=>row.id===editingOccurrence);
+  const occurrenceEditor=occurrence?`<form id="occurrence-form"><h3>Edit time for ${esc(occurrence.name)}</h3><p class="muted">${esc(dayLabel(localDate(selected)))} only</p>${timeFields('occ',occurrenceSchedule(occurrence,selected))}<div class="actions"><button type="submit">Save this occurrence</button><button type="button" id="cancel-occurrence">Cancel</button><button type="button" id="restore-occurrence">Restore standard time</button></div><p id="occ-error" class="error" role="alert"></p></form>`:'';
   const meetings = sortedMeetings.map(entry =>
     '<div class="log-row"><button type="button" class="pill ' + entry.status + '" data-meeting-status="' + entry.id +
     '" aria-label="' + esc((entry.status === 'c' ? 'Mark planned: ' : 'Mark completed: ') + entry.title) +
     '">' + (entry.status === 'c' ? '✓' : 'Plan') + '</button><span>' +
-    esc((entry.time ? entry.time + ' · ' : '') + entry.title) + '</span><button type="button" data-meeting-edit="' +
+    esc((standardLabel(entry) ? standardLabel(entry) + ' · ' : '') + entry.title) + '</span><button type="button" data-meeting-edit="' +
     entry.id + '">Edit</button></div>'
   ).join('');
   $('#content').innerHTML = `
@@ -431,7 +463,7 @@ function renderDay() {
       <section class="card"><div class="card-head"><h3>Activities</h3>
         <label>Day type <select id="day-kind"><option value="">Regular day</option>${kindOptions}</select></label>
       </div><div class="card-body">
-        ${activities || '<p class="empty">No activities scheduled for this day.</p>'}
+        ${activities ? '<div class="activity activity-head"><span>Start</span><span>End</span><span>Activity</span><span class="status-group">Status</span><span></span></div>'+activities : '<p class="empty">No activities scheduled for this day.</p>'}${occurrenceEditor}
         ${all.length ? '<p class="status-help"><button type="button" id="schedule-activity">Add or reschedule an activity</button></p>' : ''}
       </div></section>
       <section class="card"><div class="card-head"><h3>Work log</h3></div><div class="card-body">
@@ -441,7 +473,7 @@ function renderDay() {
 ${esc(data.notes)}</textarea></div>
         <h3>Meetings and planned work</h3><div class="log">${meetings}</div>
         <form id="meeting-form" class="meeting-form">
-          <input type="time" id="meeting-time" aria-label="Meeting time" value="${esc(meeting?.time)}">
+          ${timeFields("meeting",scheduleOf(meeting))}<label><input type="checkbox" id="meeting-include" ${meeting?.include!==false?"checked":""}> Include in Daily Activities</label><p id="meeting-error" class="error" role="alert"></p>
           <input id="meeting-title" aria-label="Meeting or planned work" placeholder="Meeting or planned work" value="${esc(meeting?.title)}" required maxlength="250">
           <button type="submit">${meeting ? 'Save' : 'Add'}</button>
         </form>
@@ -467,7 +499,7 @@ function renderTracker() {
     const items = rows.filter(activity => activity.section === sectionIndex);
     const sectionHeader = '<tr class="group"><th colspan="' + cols + '">' + esc(section) + '</th></tr>';
     return sectionHeader + (items.length ? items.map(activity =>
-      '<tr><th class="task" scope="row">' + esc(activity.name) + '</th><td class="when">' + esc(activity.time) + '</td>' +
+      '<tr><th class="task" scope="row">' + esc(activity.name) + '</th><td class="when">' + esc(standardLabel(activity)) + '</td>' +
       dates.map(({key,date,outside,first}) => {
         const status = outside ? '' : statusFor(activity, key);
         const kind = outside ? '' : dayData(key).kind;
@@ -504,7 +536,7 @@ function renderSettings() {
         ${editing !== null ? `<div class="card-body">
           <form id="activity-form">
             <div class="field"><label for="activity-name">Activity</label><input id="activity-name" value="${esc(activity.name)}" required maxlength="180"></div>
-            <div class="field"><label for="activity-time">Day / hour label</label><input id="activity-time" value="${esc(activity.time)}" maxlength="35" placeholder="0800–0830, EOD, or Every Other"></div>
+            ${timeFields("activity",scheduleOf(activity))}${activity.time&&!scheduleOf(activity).start?`<p class="muted">Existing label: ${esc(standardLabel(activity))} (preserved until assigned)</p>`:""}
             <div class="inline-fields">
               <label>Section <select id="activity-section">${sectionOptions}</select></label>
               <label>Recurrence <select id="activity-rule">${ruleOptions}</select></label>
@@ -575,6 +607,7 @@ function selectDate(key, mode = view) {
   view = mode;
   editing = null;
   editingMeeting = null;
+  editingOccurrence = null;
   render();
 }
 
@@ -633,7 +666,7 @@ function printTracker(month, weeks) {
       '<tr><th class="name">CRITICAL ACTIVITY</th><th>' + ['HOUR','HOUR','DAY','DAY / HOUR'][index] + '</th>' + headers + '</tr>';
     const entries = Array.from({ length:Math.max(minimumRows[index], activities.length) }, (_, i) => activities[i]);
     return group + entries.map(activity =>
-      '<tr><td class="name">' + esc(activity?.name) + '</td><td>' + esc(activity?.time) + '</td>' +
+      '<tr><td class="name">' + esc(activity?.name) + '</td><td>' + esc(standardLabel(activity)) + '</td>' +
       dates.map(({ key, outside, first }) => {
         const kind = outside ? 'outside' : dayData(key).kind;
         const status = activity && !outside ? statusFor(activity, key) : '';
@@ -650,8 +683,8 @@ function printTracker(month, weeks) {
 }
 
 function printDayContents(data) {
-  return [...data.meetings].sort((a,b) => (a.time || '99:99').localeCompare(b.time || '99:99')).map(entry =>
-    '<div class="meeting ' + entry.status + '">' + esc((entry.time ? entry.time.replace(':','') + ' – ' : '') + entry.title) + '</div>'
+  return [...data.meetings].sort((a,b)=>sortTime(scheduleOf(a)).localeCompare(sortTime(scheduleOf(b)))).map(entry =>
+    '<div class="meeting ' + entry.status + '">' + esc((standardLabel(entry) ? standardLabel(entry) + ' – ' : '') + entry.title) + '</div>'
   ).join('') + '<div class="note">' + esc(data.notes) + '</div>';
 }
 
@@ -723,6 +756,7 @@ $('#content').addEventListener('input', event => {
   }
 });
 $('#content').addEventListener('change', event => {
+  const timeGroup=event.target.closest('[data-time-prefix]');if(timeGroup)syncTimes(timeGroup.dataset.timePrefix);
   switch (event.target.id) {
     case 'day-kind':
       writeDay(selected).kind = event.target.value;
@@ -739,7 +773,9 @@ $('#content').addEventListener('click', event => {
   if (!button || button.type === 'submit') return;
   const { mark, id:activityId, cell, openDay, edit, meetingStatus, meetingEdit } = button.dataset;
   const activity = monthActivities(monthOf(selected)).find(row => row.id === activityId);
-  if (mark && activity) {
+  if(button.dataset.occurrenceEdit){editingOccurrence=button.dataset.occurrenceEdit;render();}
+  else if(button.dataset.meetingMark){const entry=writeDay(selected).meetings.find(x=>x.id===button.dataset.meetingMark);if(entry&&Object.hasOwn(statuses,button.dataset.value)){entry.status=button.dataset.value;persist();render();}}
+  else if (mark && activity) {
     setMark(activity, selected, statusFor(activity, selected) === mark ? 'default' : mark);
     render();
     document.querySelector('[data-mark="' + mark + '"][data-id="' + activityId + '"]')?.focus();
@@ -754,7 +790,7 @@ $('#content').addEventListener('click', event => {
   } else if (meetingStatus) {
     const meeting = writeDay(selected).meetings.find(entry => entry.id === meetingStatus);
     if (meeting) {
-      meeting.status = meeting.status === 'p' ? 'c' : 'p';
+      meeting.status = meeting.status === 'c' ? 'p' : 'c';
       persist();
       render();
     }
@@ -780,6 +816,8 @@ $('#content').addEventListener('click', event => {
         $('#cell-dialog').showModal();
         break;
       }
+      case 'cancel-occurrence': editingOccurrence=null;render();break;
+      case 'restore-occurrence': {const day=writeDay(selected);if(day.times)delete day.times[editingOccurrence];editingOccurrence=null;persist();render();break;}
       case 'cancel-meeting': editingMeeting = null; render(); break;
       case 'remove-meeting': {
         const day = writeDay(selected);
@@ -808,7 +846,12 @@ $('#content').addEventListener('click', event => {
 
 $('#content').addEventListener('submit', event => {
   event.preventDefault();
+  if(event.target.id==='occurrence-form'){
+    const v=readTimes('occ');if(!validSchedule(v)){ $('#occ-error').textContent='End time must be later than start time.';return;}
+    const day=writeDay(selected);(day.times||={})[editingOccurrence]=v;editingOccurrence=null;persist();render();return;
+  }
   if (event.target.id === 'meeting-form') {
+    const v=readTimes('meeting');if(!validSchedule(v)){ $('#meeting-error').textContent='End time must be later than start time.';return;}
     const title = $('#meeting-title').value.trim();
     if (!title) { $('#meeting-title').focus(); return; }
     const meetings = writeDay(selected).meetings;
@@ -817,7 +860,7 @@ $('#content').addEventListener('submit', event => {
       meeting = { id:id(), status:'p' };
       meetings.push(meeting);
     }
-    meeting.time = $('#meeting-time').value;
+    meeting.schedule=v; meeting.time= v.start==='all'?'All Day':v.start; meeting.include=$('#meeting-include').checked;
     meeting.title = title;
     editingMeeting = null;
     persist();
@@ -830,7 +873,8 @@ $('#content').addEventListener('submit', event => {
     const weekdays = [...event.target.querySelectorAll('[name=weekday]:checked')].map(input => Number(input.value));
     const anchor = $('#activity-anchor').value;
     const week = Number($('#activity-week').value) || 1;
-    const error = !name ? 'Enter an activity name.' :
+    const v=readTimes('activity');
+    const error = !validSchedule(v) ? 'End time must be later than start time.' : !name ? 'Enter an activity name.' :
       (['weekly','alternate','nth','last'].includes(rule) && !weekdays.length) ? 'Choose at least one weekday.' :
       (rule === 'alternate' && !/^(19|20|21)[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(anchor)) ?
         'Choose a date in a scheduled week between 1900 and 2199.' : '';
@@ -838,7 +882,7 @@ $('#content').addEventListener('submit', event => {
     const rows = lockMonth(monthOf(selected));
     const activity = {
       id:editing === 'new' ? id() : editing,
-      name, time:$('#activity-time').value.trim(), section:Number($('#activity-section').value),
+      name, schedule:v, time:scheduleLabel(v)||rows.find(row=>row.id===editing)?.time||'', section:Number($('#activity-section').value),
       rule, weekdays, anchor, week
     };
     const index = rows.findIndex(row => row.id === editing);
