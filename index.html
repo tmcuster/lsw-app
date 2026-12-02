@@ -179,6 +179,18 @@ main:has(.daily-grid) .nav{margin-bottom:.55rem}
   .tracker td.mark-cell > button.cell{position:absolute;inset:0;height:100%;min-height:0;font-size:inherit}
   .tracker tbody tr:not(.group):has(.task){height:var(--tracker-fit-row,16px)}
 }
+@media screen {
+  #content .editor{font-size:.85rem;gap:.75rem}
+  #content .editor h3{font-size:.95rem}
+  #content .editor .card-head{padding:.45rem .75rem}
+  #content .editor .card-body{padding:.55rem .75rem}
+  #content .editor th,#content .editor td{padding:.25rem .5rem;line-height:1.2}
+  #content .editor :is(button,input,select,textarea){font-size:inherit;padding:.25rem .45rem;min-height:0}
+  #content .editor input[type=checkbox]{padding:0}
+  #content .editor :is(form,.field,.inline-fields,.time-picks,.weekday-picks,.actions){gap:.4rem}
+  #content .editor form{row-gap:.45rem}
+  #content .editor .field{margin-bottom:.3rem}
+}
 </style>
 </head>
 <body>
