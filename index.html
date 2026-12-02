@@ -111,6 +111,14 @@ html[data-theme="patriotic"] #seasonal-particles .firework{position:absolute;top
   main:has(.tracker) .legend{gap:.3rem}
   main:has(.tracker) .legend .pill{font-size:.7rem}
 }
+@media print {
+.report .tracker-report{height:7.65in;display:flex;flex-direction:column}
+.report .tracker-report .print-grid{flex:1 1 auto;height:100%;min-height:0}
+.report .tracker-report > :not(.print-grid){flex:none}
+.report .tracker-report .print-grid th,.report .tracker-report .print-grid td{padding:.45pt .3pt}
+.report .tracker-report .print-grid .group th{padding:.8pt}
+.report .tracker-report .print-grid tr{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -709,7 +717,7 @@ function printTracker(month, weeks) {
       }).join('') + '</tr>'
     ).join('');
   }).join('');
-  return '<section><h1>Leader Standard Work</h1><div class="report-banner"><span>LEADER STANDARD WORK</span><span>' +
+  return '<section class="tracker-report"><h1>Leader Standard Work</h1><div class="report-banner"><span>LEADER STANDARD WORK</span><span>' +
     esc(state.profile.role) + '</span><em>' + esc(state.profile.organization) + '</em></div><div class="report-meta"><span><b>Owner</b> ' +
     esc(state.profile.owner) + '</span><span><b>Month/Year</b> ' + esc(monthLabel(month)) + '</span><span><b>Update</b> ' +
     esc(updatedText) + '</span></div><table class="print-grid">' + colgroup + '<thead><tr><th colspan="2"></th>' +
