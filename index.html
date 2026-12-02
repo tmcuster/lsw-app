@@ -79,7 +79,7 @@ html[data-theme="patriotic"] #seasonal-particles .firework{position:absolute;top
 .activity{grid-template-columns:48px 48px minmax(0,1fr) auto auto;gap:.4rem}.activity-head{font-size:.78rem;color:var(--muted)}.time-picks{display:flex;gap:.6rem;flex-wrap:wrap;margin:.4rem 0}.time-picks label{display:flex;align-items:center;gap:.3rem}.meeting-form{display:flex;flex-wrap:wrap}.meeting-form #meeting-title{flex:1 1 100%}.activity-time-cell{font-variant-numeric:tabular-nums;font-size:.85rem}.daily-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}@media(max-width:950px){.daily-grid{grid-template-columns:1fr}}@media(max-width:500px){.activity{grid-template-columns:42px 42px minmax(0,1fr) auto}.activity .status-group{grid-column:3 / 5}.activity-head .status-group{display:none}}
 
 @media screen {
-  .bar,main{width:100%;max-width:none;padding-inline:clamp(1rem,5vw,12rem)}
+  .bar,main{width:100%;max-width:none;padding-inline:7.5vw}
   .activity{grid-template-columns:3.2rem 3.2rem minmax(0,1fr) auto auto}
   .meeting-form input[type=checkbox]{width:auto;min-width:auto}
   .meeting-form>label{display:flex;align-items:center;gap:.4rem}
@@ -94,6 +94,22 @@ html[data-theme="patriotic"] #seasonal-particles .firework{position:absolute;top
   }
   @media(max-width:950px){.bar,main{padding-inline:1rem}.daily-grid{grid-template-columns:1fr}}
   @media(max-width:500px){.activity{grid-template-columns:2.8rem 2.8rem minmax(0,1fr) auto}.activity .status-group{grid-column:3 / 5}.nav{flex-wrap:wrap}.activity-name{overflow-wrap:anywhere}}
+}
+@media screen {
+  .c{--status-bg:#a9d875;--status-ink:#254614}.x{--status-bg:#f29aa4;--status-ink:#801522}.w{--status-bg:#8bcce9;--status-ink:#12466a}.holiday{--status-bg:#c4a4e8;--status-ink:#49216e}.leave{--status-bg:#f5c46c;--status-ink:#684000}.off{--status-bg:#bdc6c5;--status-ink:#354342}
+  .tracker{font-size:clamp(10px,1.35vh,14px)}
+  .tracker .task{padding:.12rem .4rem;line-height:1.15}
+  .tracker .when{padding:.08rem;line-height:1.1}
+  .tracker .group th{padding:.15rem .4rem;font-size:inherit;line-height:1.15}
+  .tracker button.cell{min-height:clamp(15px,2.25vh,24px);font-size:inherit;line-height:1}
+  .tracker thead .week{padding:.15rem}
+  .tracker .date-link{font-size:inherit;padding:.1rem 0}
+  .tracker .date-link[aria-current=date]{background:var(--accent)!important;color:var(--surface,white)!important;box-shadow:none;font-weight:800}
+  main:has(.tracker) .hero{padding:.65rem 0}
+  main:has(.tracker) .nav{margin-bottom:.55rem}
+  main:has(.tracker) .card-head{padding:.45rem .7rem}
+  main:has(.tracker) .legend{gap:.3rem}
+  main:has(.tracker) .legend .pill{font-size:.7rem}
 }
 </style>
 </head>
@@ -442,7 +458,7 @@ function stateButtons(activity, key) {
 function legend(print = false) {
   return '<div class="legend" aria-label="Status legend">' +
     Object.entries(statuses).map(([status, [label, title]]) =>
-      '<span class="pill ' + status + '">' + (status === 'p' ? title : label + ' ' + title) + '</span>'
+      '<span class="pill ' + status + '">' + (status === 'p' ? title : label + ' - ' + (status === 'c' ? 'Completed' : title)) + '</span>'
     ).join('') +
     Object.entries(dayKinds).filter(([kind]) => !print || kind !== 'off').map(([kind, label]) =>
       '<span class="pill ' + kind + '">' + label + '</span>'
@@ -509,7 +525,7 @@ function renderTracker() {
   const dateHeaders = dates.map(({date,key,outside,first}) =>
     '<th scope="col" class="' + (first ? 'week-start ' : '') + (outside ? 'outside' : dayData(key).kind) + '">' +
     (outside ? esc(weekdayNames[date.getDay()][0]) : '<button type="button" class="date-link" data-open-day="' + key +
-      '" aria-label="' + esc(dayLabel(date)) + '"' + (key === selected ? ' aria-current="date"' : '') + '>' +
+      '" aria-label="' + esc(dayLabel(date)) + '"' + (key === currentDate() ? ' aria-current="date"' : '') + '>' +
       weekdayNames[date.getDay()][0] + '<b>' + date.getDate() + '</b></button>') + '</th>'
   ).join('');
   const rows = monthActivities(month);
@@ -526,7 +542,7 @@ function renderTracker() {
         const css = 'mark-cell' + (first ? ' week-start' : '') + (outside ? ' outside' : '');
         return '<td class="' + css + '">' + (outside ? '' : '<button type="button" class="cell ' + (kind || (statusName ? status : '')) +
           '" data-cell="' + key + '" data-id="' + activity.id + '" title="' + esc(title) + '" aria-label="' + esc(title) + '">' +
-          (status === 'p' ? '•' : (statuses[status]?.[0] || '')) + '</button>') + '</td>';
+          (status === 'p' ? '' : (statuses[status]?.[0] || '')) + '</button>') + '</td>';
       }).join('') + '</tr>'
     ).join('') : '<tr><td class="empty" colspan="' + cols + '">None configured</td></tr>');
   }).join('');
