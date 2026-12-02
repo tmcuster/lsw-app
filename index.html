@@ -49,6 +49,9 @@ html[data-theme]:not([data-theme="original"]) .tracker button.cell{background:va
 #pdf-button{background:var(--accent);border-color:var(--accent);color:#fff}
 #pdf-button:hover{background:var(--accent);filter:brightness(.9)}
 html:is([data-theme="dark"],[data-theme="halloween"]) #pdf-button{color:#14212b}
+#save-activity-button{background:var(--accent);border-color:var(--accent);color:#fff}
+#save-activity-button:hover{background:var(--accent);filter:brightness(.9)}
+html:is([data-theme="dark"],[data-theme="halloween"]) #save-activity-button{color:#14212b}
 #seasonal-strip{display:flex;justify-content:space-evenly;align-items:center;gap:.4rem;height:30px;overflow:hidden;border-top:1px solid #ffffff30;background:var(--header);pointer-events:none;font-size:17px}
 #seasonal-strip span{flex:none}
 html[data-theme="christmas"] #seasonal-strip span{width:10px;height:15px;border-radius:45% 45% 55% 55%;background:var(--bulb);box-shadow:0 0 8px var(--bulb);position:relative}
@@ -511,7 +514,7 @@ function renderSettings() {
             </div></div>
             <label id="anchor-field">Date in a scheduled week <input id="activity-anchor" type="date" value="${esc(activity.anchor || selected)}"></label>
             <label id="week-field">Calendar week <input id="activity-week" type="number" min="1" max="6" value="${activity.week}"></label>
-            <div class="actions"><button class="primary" type="submit">Save activity</button><button type="button" id="cancel-activity">Cancel</button>
+            <div class="actions"><button id="save-activity-button" class="primary" type="submit">Save activity</button><button type="button" id="cancel-activity">Cancel</button>
               ${editing !== 'new' ? '<button type="button" id="remove-activity">Remove activity</button>' : ''}</div>
             <p id="activity-error" class="error" role="alert"></p>
           </form></div>` : ''}
