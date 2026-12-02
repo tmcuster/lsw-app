@@ -82,7 +82,7 @@ html[data-theme="patriotic"] #seasonal-particles .firework{position:absolute;top
 <div id="app">
 <header><div class="bar">
 <div class="identity"><span class="mark" aria-hidden="true">✓</span><div><h1>Leader Standard Work</h1><span class="brand-sub" id="identity"></span></div></div>
-<div class="actions"><label class="theme-control">Theme <select id="theme-choice"><option value="original">Original</option><option value="dark">Dark mode</option><option value="christmas">Christmas</option><option value="thanksgiving">Thanksgiving</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option><option value="halloween">Halloween</option><option value="patriotic">Patriotic</option><option value="system">System light/dark</option><option value="auto">Automatic seasonal</option></select></label><label class="theme-control"><input type="checkbox" id="decor-choice" checked> Decorations</label><span class="saved" id="save-state" role="status"></span><button type="button" class="primary" id="pdf-button">Export PDF</button></div>
+<div class="actions"><label class="theme-control">Theme <select id="theme-choice"><option value="original">Original</option><option value="dark">Dark mode</option><option value="christmas">Christmas</option><option value="thanksgiving">Thanksgiving</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option><option value="halloween">Halloween</option><option value="patriotic">Patriotic</option><option value="auto">Automatic seasonal</option></select></label><label class="theme-control"><input type="checkbox" id="decor-choice" checked> Decorations</label><span class="saved" id="save-state" role="status"></span><button type="button" class="primary" id="pdf-button">Export PDF</button></div>
 </div><div id="seasonal-strip" aria-hidden="true" hidden></div></header>
 <main>
 <div class="hero"><div><h2 id="view-title"></h2><p class="muted" id="view-caption"></p></div>
@@ -99,7 +99,6 @@ html[data-theme="patriotic"] #seasonal-particles .firework{position:absolute;top
 // Appearance is independent of workspace data and backups.
 const themeKey = 'leader-standard-work.theme.v1';
 const themeChoice = document.getElementById('theme-choice');
-const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
 const themeIcons = {"original":"✓","dark":"☾","christmas":"🎄","thanksgiving":"🦃","winter":"❄","spring":"🌷","summer":"☀","fall":"🍂","halloween":"🎃","patriotic":"★"};
 function seasonalTheme(date) {
   const m = date.getMonth()+1, d = date.getDate();
@@ -184,20 +183,22 @@ decorChoice.addEventListener('change',()=>{
 });
 function applyTheme() {
   const choice = themeChoice.value;
-  const theme = choice==='system' ? (themeMedia.matches?'dark':'original') : choice==='auto' ? seasonalTheme(new Date()) : choice;
+  const theme = choice==='auto' ? seasonalTheme(new Date()) : choice;
   document.documentElement.dataset.theme = theme;
   document.querySelector('.mark').textContent = themeIcons[theme] || '✓';
   applyDecor(theme);
 }
 try {
   const savedTheme = localStorage.getItem(themeKey);
-  if(Array.from(themeChoice.options).some(o=>o.value===savedTheme)) themeChoice.value=savedTheme;
+  if(savedTheme==='system') {
+    themeChoice.value=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'original';
+    localStorage.setItem(themeKey,themeChoice.value);
+  } else if(Array.from(themeChoice.options).some(o=>o.value===savedTheme)) themeChoice.value=savedTheme;
 } catch {}
 themeChoice.addEventListener('change', () => {
   applyTheme();
   try { localStorage.setItem(themeKey,themeChoice.value); } catch {}
 });
-themeMedia.addEventListener('change', applyTheme);
 window.addEventListener('focus', applyTheme);
 setInterval(()=>{if(themeChoice.value==='auto') applyTheme();},60000);
 applyTheme();
