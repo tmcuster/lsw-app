@@ -156,6 +156,13 @@ main:has(.daily-grid) .nav{margin-bottom:.55rem}
 }
 @media screen { #schedule-activity{font-size:.85rem;padding:.25rem .45rem;min-height:0} }
 @media screen { .daily-grid #notes{min-height:clamp(12rem,34vh,20rem);resize:vertical} }
+@media screen and (min-width:1600px) and (min-aspect-ratio:21/9) {
+  .tracker{height:max(0px,calc(100dvh - var(--tracker-top, 280px) - 24px));font-size:clamp(12px,1.55vh,16px)}
+  .tracker td.mark-cell{position:relative}
+  .tracker td.mark-cell > button.cell{position:absolute;inset:0;height:100%;min-height:0}
+  .tracker tbody tr:not(.group){height:var(--tracker-row-min,24px)}
+  .tracker .group th{padding:.25rem .4rem}
+}
 </style>
 </head>
 <body>
@@ -596,8 +603,14 @@ function renderTracker() {
     legend() + '</div><div class="scroll"><table class="tracker"><thead><tr><th class="task" rowspan="2" scope="col">Critical activity</th>' +
     '<th class="when" rowspan="2" scope="col">Day / hour</th>' + weekHeaders + '</tr><tr>' + dateHeaders +
     '</tr></thead><tbody>' + body + '</tbody></table></div></section>';
+  sizeWideTracker();
 }
 
+function sizeWideTracker(){
+  const table=document.querySelector('#content .tracker');
+  if(table) table.style.setProperty('--tracker-top',Math.ceil(table.getBoundingClientRect().top+window.scrollY)+'px');
+}
+window.addEventListener('resize',sizeWideTracker);
 function renderSettings() {
   const month = monthOf(selected);
   const activities = monthActivities(month);
