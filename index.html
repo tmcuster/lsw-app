@@ -261,7 +261,7 @@ let editing = null;
 let editingMeeting = null;
 let activeCell = null;
 let editingOccurrence = null;
-const validClock = v => typeof v==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
+function validClock(v){return typeof v==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);}
 function validSchedule(v){return v && typeof v==='object' && (v.start==='all'||v.start===''||validClock(v.start)) && (v.end===''||(validClock(v.start)&&validClock(v.end)&&v.end>v.start));}
 function scheduleOf(row){
  if(validSchedule(row?.schedule)) return row.schedule;
