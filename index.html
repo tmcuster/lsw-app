@@ -165,6 +165,20 @@ main:has(.daily-grid) .nav{margin-bottom:.55rem}
   .tracker .group th{padding:.15rem .4rem}
   .tracker thead tr{height:1px}
 }
+@media screen and (min-width:1000px) and (max-aspect-ratio:209/90) {
+  main:has(.tracker){padding-top:.25rem;padding-bottom:.25rem}
+  main:has(.tracker) .hero{padding:.3rem 0}
+  main:has(.tracker) .nav{margin-bottom:.3rem}
+  main:has(.tracker) .nav button{padding:.3rem .65rem}
+  main:has(.tracker) .card-head{padding:.25rem .6rem}
+  .tracker{font-size:var(--tracker-fit-font,11px)}
+  .tracker .task,.tracker .when{padding:0 .25rem;line-height:1.1}
+  .tracker .group th{padding:.06rem .3rem;line-height:1.1}
+  .tracker thead .week,.tracker .date-link{padding:0}
+  .tracker td.mark-cell{position:relative}
+  .tracker td.mark-cell > button.cell{position:absolute;inset:0;height:100%;min-height:0;font-size:inherit}
+  .tracker tbody tr:not(.group):has(.task){height:var(--tracker-fit-row,16px)}
+}
 </style>
 </head>
 <body>
@@ -616,6 +630,14 @@ function sizeWideTracker(){
   const fixed=Array.from(table.querySelectorAll('thead tr,tbody tr.group,tbody tr:has(.empty)')).reduce((sum,row)=>sum+row.getBoundingClientRect().height,0);
   const available=window.innerHeight-table.getBoundingClientRect().top-window.scrollY-24;
   table.style.setProperty('--tracker-row-height',Math.max(24,Math.floor((available-fixed)/rows.length))+'px');
+  if(window.matchMedia('(min-width:1000px) and (max-aspect-ratio:209/90)').matches){
+    table.style.setProperty('--tracker-fit-font','10px');
+    const compactFixed=Array.from(table.querySelectorAll('thead tr,tbody tr.group,tbody tr:has(.empty)')).reduce((sum,row)=>sum+row.getBoundingClientRect().height,0);
+    const room=window.innerHeight-table.getBoundingClientRect().top-window.scrollY-12;
+    const height=Math.max(13,Math.floor((room-compactFixed)/rows.length));
+    table.style.setProperty('--tracker-fit-row',height+'px');
+    table.style.setProperty('--tracker-fit-font',Math.min(13,Math.max(10,height-4))+'px');
+  }
 }
 window.addEventListener('resize',sizeWideTracker);
 function renderSettings() {
