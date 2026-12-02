@@ -377,7 +377,7 @@ function validBackup(data) {
     record(data.days) && Object.entries(data.days).every(([key, day]) =>
       validDay(key) && record(day) && valuesAreStrings(day, ['kind','notes']) &&
       (day.kind === '' || Object.hasOwn(dayKinds, day.kind)) &&
-      record(day.marks) && Object.entries(day.marks).every(([activity, status]) =>
+      (day.rescheduled===undefined||(record(day.rescheduled)&&Object.entries(day.rescheduled).every(([k,v])=>/^[a-z0-9-]+$/.test(k)&&typeof v==='string'&&validDay(v)&&v<key))) && record(day.marks) && Object.entries(day.marks).every(([activity, status]) =>
         /^[a-z0-9-]+$/.test(activity) && (status === 'skip' || Object.hasOwn(statuses, status))) &&
       (day.times===undefined||(record(day.times)&&Object.entries(day.times).every(([k,v])=>/^[a-z0-9-]+$/.test(k)&&validSchedule(v)))) && Array.isArray(day.meetings) && day.meetings.every(meeting =>
         record(meeting) && valuesAreStrings(meeting, ['id','time','title','status']) &&
@@ -516,10 +516,10 @@ function renderDay() {
   const activities=agenda.map(({row,v,meeting})=>{
     const adjusted=!meeting&&Boolean(data.times?.[row.id]);
     const legacy=!v.start?row.time:'';
-    return '<div class="activity"><span class="activity-time-cell">'+esc(timeText(v.start)||'—')+'</span><span class="activity-time-cell">'+esc(timeText(v.end)||'—')+'</span><div><div class="activity-name">'+esc(meeting?row.title:row.name.replace(/\\s*\\(\\d{2}:?\\d{2}\\)\\s*$/,''))+'</div><div class="activity-meta">'+esc(meeting?'Worklog':sections[row.section])+(legacy?' · '+esc(legacy):'')+(adjusted?' · Time adjusted':'')+'</div></div><div class="status-group">'+(meeting?meetingButtons(row):stateButtons(row,selected))+'</div><button type="button" '+(meeting?'data-meeting-edit':'data-occurrence-edit')+'="'+row.id+'" aria-label="Edit time" title="Edit time">✎</button></div>';
+    return '<div class="activity"><span class="activity-time-cell">'+esc(timeText(v.start)||'—')+'</span><span class="activity-time-cell">'+esc(timeText(v.end)||'—')+'</span><div><div class="activity-name">'+esc(meeting?row.title:row.name.replace(/\\s*\\(\\d{2}:?\\d{2}\\)\\s*$/,''))+'</div><div class="activity-meta">'+esc(meeting?'Worklog':sections[row.section])+(legacy?' · '+esc(legacy):'')+(adjusted?' · Time adjusted':'')+(!meeting&&data.rescheduled?.[row.id]?' · Rescheduled from '+esc(dayLabel(localDate(data.rescheduled[row.id]))):'')+'</div></div><div class="status-group">'+(meeting?meetingButtons(row):stateButtons(row,selected))+'</div><button type="button" '+(meeting?'data-meeting-edit':'data-occurrence-edit')+'="'+row.id+'" aria-label="Edit time" title="Edit time">✎</button></div>';
   }).join('');
   const occurrence=due.find(row=>row.id===editingOccurrence);
-  const occurrenceEditor=occurrence?`<form id="occurrence-form"><h3>Edit time for ${esc(occurrence.name)}</h3><p class="muted">${esc(dayLabel(localDate(selected)))} only</p>${timeFields('occ',occurrenceSchedule(occurrence,selected))}<div class="actions"><button type="submit">Save this occurrence</button><button type="button" id="cancel-occurrence">Cancel</button><button type="button" id="restore-occurrence">Restore standard time</button></div><p id="occ-error" class="error" role="alert"></p></form>`:'';
+  const occurrenceEditor=occurrence?`<form id="occurrence-form"><h3>Edit time for ${esc(occurrence.name)}</h3><p class="muted">${esc(dayLabel(localDate(selected)))} only</p>${timeFields('occ',occurrenceSchedule(occurrence,selected))}<div class="actions"><button type="submit">Save this occurrence</button><label>Reschedule to <input type="date" id="occ-destination" min="${esc(dateKey(shift(localDate(selected),1)))}" max="2199-12-31"></label><button type="submit" value="reschedule">Reschedule this occurrence</button><button type="button" id="cancel-occurrence">Cancel</button><button type="button" id="restore-occurrence">Restore standard time</button></div><p id="occ-error" class="error" role="alert"></p></form>`:'';
   const meetings = sortedMeetings.map(entry =>
     '<div class="log-row"><button type="button" class="pill ' + entry.status + '" data-meeting-status="' + entry.id +
     '" aria-label="' + esc((entry.status === 'c' ? 'Mark planned: ' : 'Mark completed: ') + entry.title) +
@@ -916,6 +916,24 @@ $('#content').addEventListener('submit', event => {
   event.preventDefault();
   if(event.target.id==='occurrence-form'){
     const v=readTimes('occ');if(!validSchedule(v)){ $('#occ-error').textContent='End time must be later than start time.';return;}
+    if(event.submitter?.value==='reschedule'){
+      const target=$('#occ-destination').value;
+      const fail=message=>{$('#occ-error').textContent=message;};
+      if(!target||target<=selected||target>'2199-12-31'||dateKey(localDate(target))!==target){fail('Choose a valid later date.');return;}
+      const row=monthActivities(monthOf(selected)).find(a=>a.id===editingOccurrence);
+      if(!row||!['p','w','x'].includes(statusFor(row,selected))){fail('Only planned, withdrawn or not completed activities can be rescheduled.');return;}
+      const destination=monthActivities(monthOf(target)).find(a=>a.id===row.id);
+      if(!destination){fail('This activity is not configured in the destination month.');return;}
+      if(!isWorkday(localDate(target))){fail('Choose a regular working day.');return;}
+      if(statusFor(destination,target)||dayData(target).rescheduled?.[row.id]){fail('This activity already has an occurrence on that date. Choose another date.');return;}
+      const source=writeDay(selected), next=writeDay(target);
+      source.marks[row.id]='w';
+      next.marks[row.id]='p';
+      (next.times||={})[row.id]=v;
+      (next.rescheduled||={})[row.id]=source.rescheduled?.[row.id]||selected;
+      state.updated[monthOf(selected)]=new Date().toISOString();
+      editingOccurrence=null;persist(monthOf(target));selectDate(target,'day');return;
+    }
     const day=writeDay(selected);(day.times||={})[editingOccurrence]=v;editingOccurrence=null;persist();render();return;
   }
   if (event.target.id === 'meeting-form') {
