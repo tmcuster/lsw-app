@@ -331,9 +331,10 @@ const statuses = {
 const dayKinds = { holiday: 'Holiday', leave: 'Leave', off: 'Nonworking day' };
 const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const recurrenceNames = {
-  weekly: 'Selected weekdays', alternate: 'Every other week', firstWork: 'First workday',
+  weekly: 'Selected weekdays', alternate: 'Every other week', firstWork: 'First working day of month', lastWork: 'Last working day of month',
   nth: 'Weekday in numbered calendar week', last: 'Last occurrence of a weekday', manual: 'Schedule manually'
 };
+const nonworkingOptions = {none:'Do not reschedule',next:'Move to next working day',previous:'Move to previous working day'};
 const storageKey = 'leader-standard-work.v1';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -410,7 +411,7 @@ function validBackup(data) {
   const validDay = key => validKey(key.slice(0, 7)) && /^\d{4}-\d{2}-\d{2}$/.test(key) && dateKey(localDate(key)) === key;
   const validActivity = activity => record(activity) &&
     valuesAreStrings(activity, ['id', 'name', 'time', 'rule', 'anchor']) && (activity.schedule===undefined||validSchedule(activity.schedule)) &&
-    /^[a-z0-9-]+$/.test(activity.id) && Object.hasOwn(recurrenceNames, activity.rule) &&
+    /^[a-z0-9-]+$/.test(activity.id) && Object.hasOwn(recurrenceNames, activity.rule) && (activity.nonworking===undefined||Object.hasOwn(nonworkingOptions,activity.nonworking)) &&
     Number.isInteger(activity.section) && activity.section >= 0 && activity.section < sections.length &&
     Number.isInteger(activity.week) && activity.week >= 1 && activity.week <= 6 &&
     Array.isArray(activity.weekdays) && activity.weekdays.every(n => Number.isInteger(n) && n >= 0 && n <= 6) &&
@@ -491,9 +492,8 @@ function isWorkday(date) {
   return !dayData(dateKey(date)).kind;
 }
 
-function planned(activity, key) {
+function nominal(activity, key) {
   const date = localDate(key);
-  if (dayData(key).kind) return false;
   const weekday = date.getDay();
   const week = Math.floor((date.getDate() - 1 + firstOf(monthOf(key)).getDay()) / 7) + 1;
   switch (activity.rule) {
@@ -510,18 +510,88 @@ function planned(activity, key) {
       }
       return true;
     }
+    case 'lastWork': {
+      if (!isWorkday(date)) return false;
+      for(let later=shift(date,1);monthOf(dateKey(later))===monthOf(key);later=shift(later,1)) if(isWorkday(later)) return false;
+      return true;
+    }
     case 'nth': return week === activity.week && activity.weekdays.includes(weekday);
     case 'last': return activity.weekdays.includes(weekday) && monthOf(dateKey(shift(date, 7))) !== monthOf(key);
     default: return false;
   }
 }
 
+function recurrenceIdentity(row){
+  return JSON.stringify([row.name.trim().toLowerCase(),row.section,scheduleOf(row),row.rule,[...row.weekdays].sort(),row.rule==='nth'?row.week:null,row.rule==='alternate'?row.anchor:null,row.nonworking||'none']);
+}
+function linkedActivity(activity,fromMonth,toMonth){
+  const rows=monthActivities(toMonth);
+  const exact=rows.find(a=>a.id===activity.id);
+  if(exact)return exact;
+  if(fromMonth===toMonth||activity.section===3||activity.rule==='manual')return undefined;
+  const identity=recurrenceIdentity(activity);
+  const matches=rows.filter(a=>recurrenceIdentity(a)===identity);
+  const originals=monthActivities(fromMonth).filter(a=>recurrenceIdentity(a)===identity);
+  return matches.length===1&&originals.length===1?matches[0]:undefined;
+}
+function automaticSource(activity,key) {
+  if (!isWorkday(localDate(key))) return '';
+  for(const [direction,step] of [['next',-1],['previous',1]]) {
+    for(let d=shift(localDate(key),step),n=0;n<366;n++,d=shift(d,step)){
+      const source=dateKey(d);
+      if(isWorkday(d)) break;
+      const row=linkedActivity(activity,monthOf(key),monthOf(source));
+      if(!row||row.nonworking!==direction||!nominal(row,source)) continue;
+      if(['c','x','skip'].includes(dayData(source).marks[row.id])||dayData(source).times?.[row.id]) continue;
+      if(Object.values(state.days).some(day=>day.rescheduled?.[row.id]===source)) continue;
+      return source;
+    }
+  }
+  return '';
+}
+// Resolve the original recurrence for older completed records without origin metadata.
+function historicalOrigin(row,key){
+  if(['firstWork','lastWork'].includes(row.rule)) return '';
+  if(nominal(row,key)) return key;
+  const direction=row.nonworking;
+  if(!['next','previous'].includes(direction)) return '';
+  const step=direction==='next'?-1:1;
+  for(let d=shift(localDate(key),step),n=0;n<366;n++,d=shift(d,step)){
+    const source=dateKey(d), original=linkedActivity(row,monthOf(key),monthOf(source));
+    if(original&&nominal(original,source)) return !isWorkday(d)?source:'';
+  }
+  return '';
+}
+function occurrenceClaimed(activity,key,source){
+  const monthly=['firstWork','lastWork'].includes(activity.rule);
+  for(const [date,day] of Object.entries(state.days)){
+    if(date===key) continue;
+    const row=linkedActivity(activity,monthOf(key),monthOf(date));
+    if(!row) continue;
+    const manual=day.rescheduled?.[row.id];
+    const completed=day.marks[row.id]==='c';
+    if(!manual&&!completed) continue;
+    const origin=day.automaticOrigins?.[row.id]||manual||historicalOrigin(row,date);
+    if(monthly){
+      if(monthOf(manual||date)===monthOf(source)) return true;
+    }else if(origin===source) return true;
+  }
+  return false;
+}
+function planned(activity,key){
+  if(!isWorkday(localDate(key))) return false;
+  const source=nominal(activity,key)?key:automaticSource(activity,key);
+  return Boolean(source)&&!occurrenceClaimed(activity,key,source);
+}
 function statusFor(activity, key) {
   return dayData(key).marks[activity.id] || (planned(activity, key) ? 'p' : '');
 }
 
 function setMark(activity, key, status) {
-  const marks = writeDay(key).marks;
+  const origin=automaticSource(activity,key);
+  const day=writeDay(key), marks=day.marks;
+  if(status==='c'&&origin&&!nominal(activity,key)) (day.automaticOrigins||={})[activity.id]=origin;
+  if(status!=='c'&&!day.rescheduled?.[activity.id]&&day.automaticOrigins) delete day.automaticOrigins[activity.id];
   if (status === 'default') delete marks[activity.id];
   else marks[activity.id] = status;
   persist(monthOf(key));
@@ -562,7 +632,7 @@ function renderDay() {
   const activities=agenda.map(({row,v,meeting})=>{
     const adjusted=!meeting&&Boolean(data.times?.[row.id]);
     const legacy=!v.start?row.time:'';
-    return '<div class="activity"><span class="activity-time-cell">'+esc(timeText(v.start)||'—')+'</span><span class="activity-time-cell">'+esc(timeText(v.end)||'—')+'</span><div><div class="activity-name">'+esc(meeting?row.title:row.name.replace(/\\s*\\(\\d{2}:?\\d{2}\\)\\s*$/,''))+'</div><div class="activity-meta">'+esc(meeting?'Worklog':sections[row.section])+(legacy?' · '+esc(legacy):'')+(adjusted?' · Time adjusted':'')+(!meeting&&data.rescheduled?.[row.id]?' · Rescheduled from '+esc(dayLabel(localDate(data.rescheduled[row.id]))):'')+'</div></div><div class="status-group">'+(meeting?meetingButtons(row):stateButtons(row,selected))+'</div><button type="button" '+(meeting?'data-meeting-edit':'data-occurrence-edit')+'="'+row.id+'" aria-label="Edit time" title="Edit time">✎</button></div>';
+    return '<div class="activity"><span class="activity-time-cell">'+esc(timeText(v.start)||'—')+'</span><span class="activity-time-cell">'+esc(timeText(v.end)||'—')+'</span><div><div class="activity-name">'+esc(meeting?row.title:row.name.replace(/\\s*\\(\\d{2}:?\\d{2}\\)\\s*$/,''))+'</div><div class="activity-meta">'+esc(meeting?'Worklog':sections[row.section])+(legacy?' · '+esc(legacy):'')+(adjusted?' · Time adjusted':'')+(!meeting&&automaticSource(row,selected)?' · Automatically moved from '+esc(dayLabel(localDate(automaticSource(row,selected)))):'')+(!meeting&&data.rescheduled?.[row.id]?' · Rescheduled from '+esc(dayLabel(localDate(data.rescheduled[row.id]))):'')+'</div></div><div class="status-group">'+(meeting?meetingButtons(row):stateButtons(row,selected))+'</div><button type="button" '+(meeting?'data-meeting-edit':'data-occurrence-edit')+'="'+row.id+'" aria-label="Edit time" title="Edit time">✎</button></div>';
   }).join('');
   const occurrence=due.find(row=>row.id===editingOccurrence);
   const occurrenceEditor=occurrence?`<form id="occurrence-form"><h3>Edit time for ${esc(occurrence.name)}</h3><p class="muted">${esc(dayLabel(localDate(selected)))} only</p>${timeFields('occ',occurrenceSchedule(occurrence,selected))}<div class="actions"><button type="submit">Save this occurrence</button><label>Reschedule to <input type="date" id="occ-destination" min="${esc(dateKey(shift(localDate(selected),1)))}" max="2199-12-31"></label><button type="submit" value="reschedule">Reschedule this occurrence</button><button type="button" id="cancel-occurrence">Cancel</button><button type="button" id="restore-occurrence">Restore standard time</button></div><p id="occ-error" class="error" role="alert"></p></form>`:'';
@@ -675,6 +745,7 @@ function renderSettings() {
               <label>Section <select id="activity-section">${sectionOptions}</select></label>
               <label>Recurrence <select id="activity-rule">${ruleOptions}</select></label>
             </div>
+            <label id="nonworking-field">When scheduled on a nonworking day <select id="activity-nonworking">${Object.entries(nonworkingOptions).map(([key,label])=>'<option value="'+key+'"'+(key===(activity.nonworking||'none')?' selected':'')+'>'+label+'</option>').join('')}</select></label>
             <div id="weekday-field" class="field"><span>Weekdays</span><div class="weekday-picks">
               ${weekdayNames.map((name, i) => '<label><input type="checkbox" name="weekday" value="' + i + '"' +
                 (activity.weekdays.includes(i) ? ' checked' : '') + '> ' + name.slice(0,3) + '</label>').join('')}
@@ -687,7 +758,7 @@ function renderSettings() {
           </form></div>` : ''}
         <div class="scroll"><table><thead><tr><th>Activity</th><th>Section</th><th>Recurrence</th><th></th></tr></thead><tbody>
           ${activities.map(item => '<tr><td>' + esc(item.name) + '</td><td>' + esc(sections[item.section]) +
-            '</td><td>' + recurrenceNames[item.rule] + '</td><td><button type="button" data-edit="' + item.id + '">Edit</button></td></tr>').join('')}
+            '</td><td>' + recurrenceNames[item.rule] + (item.nonworking&&item.nonworking!=='none'?' · '+nonworkingOptions[item.nonworking]:'') + '</td><td><button type="button" data-edit="' + item.id + '">Edit</button></td></tr>').join('')}
         </tbody></table></div>
       </section>
       <section class="card"><div class="card-head"><h3>PDF header</h3></div><div class="card-body">
@@ -713,6 +784,7 @@ function updateRuleFields() {
   $('#weekday-field').hidden = !['weekly','alternate','nth','last'].includes(rule);
   $('#anchor-field').hidden = rule !== 'alternate';
   $('#week-field').hidden = rule !== 'nth';
+  $('#nonworking-field').hidden = !['weekly','alternate','nth','last'].includes(rule);
 }
 
 function render() {
@@ -996,6 +1068,8 @@ $('#content').addEventListener('submit', event => {
       next.marks[row.id]='p';
       (next.times||={})[row.id]=v;
       (next.rescheduled||={})[row.id]=source.rescheduled?.[row.id]||selected;
+      const automaticOrigin=source.automaticOrigins?.[row.id]||automaticSource(row,selected);
+      if(automaticOrigin&&!nominal(row,selected)) (next.automaticOrigins||={})[row.id]=automaticOrigin;
       state.updated[monthOf(selected)]=new Date().toISOString();
       editingOccurrence=null;persist(monthOf(target));selectDate(target,'day');return;
     }
@@ -1034,7 +1108,7 @@ $('#content').addEventListener('submit', event => {
     const activity = {
       id:editing === 'new' ? id() : editing,
       name, schedule:v, time:scheduleLabel(v)||rows.find(row=>row.id===editing)?.time||'', section:Number($('#activity-section').value),
-      rule, weekdays, anchor, week
+      rule, weekdays, anchor, week, nonworking:['weekly','alternate','nth','last'].includes(rule)?$('#activity-nonworking').value:'none'
     };
     const index = rows.findIndex(row => row.id === editing);
     if (index < 0) rows.push(activity);
