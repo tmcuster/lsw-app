@@ -46,9 +46,9 @@ html[data-theme]:not([data-theme="original"]):is([data-theme="dark"],[data-theme
 html[data-theme]:not([data-theme="original"]) .nav button{background:transparent;border-color:transparent}
 html[data-theme]:not([data-theme="original"]) .nav button[aria-current=true]{border-bottom-color:var(--accent)}
 html[data-theme]:not([data-theme="original"]) .tracker button.cell{background:var(--status-bg,var(--surface));color:var(--status-ink,var(--ink))}
-#pdf-button{background:var(--accent);border-color:var(--accent);color:#fff}
-#pdf-button:hover{background:var(--accent);filter:brightness(.9)}
-html:is([data-theme="dark"],[data-theme="halloween"]) #pdf-button{color:#14212b}
+:is(#pdf-button,#sample-toggle){background:var(--accent);border-color:var(--accent);color:#fff}
+:is(#pdf-button,#sample-toggle):hover{background:var(--accent);filter:brightness(.9)}
+html:is([data-theme="dark"],[data-theme="halloween"]) :is(#pdf-button,#sample-toggle){color:#14212b}
 #save-activity-button{background:var(--accent);border-color:var(--accent);color:#fff}
 #save-activity-button:hover{background:var(--accent);filter:brightness(.9)}
 html:is([data-theme="dark"],[data-theme="halloween"]) #save-activity-button{color:#14212b}
@@ -197,7 +197,7 @@ main:has(.daily-grid) .nav{margin-bottom:.55rem}
 <div id="app">
 <header><div class="bar">
 <div class="identity"><span class="mark" aria-hidden="true">✓</span><div><h1>Leader Standard Work</h1><span class="brand-sub" id="identity"></span></div></div>
-<div class="actions"><label class="theme-control">Theme <select id="theme-choice"><option value="original">Original</option><option value="dark">Dark mode</option><option value="christmas">Christmas</option><option value="thanksgiving">Thanksgiving</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option><option value="halloween">Halloween</option><option value="patriotic">Patriotic</option><option value="auto">Automatic seasonal</option></select></label><label class="theme-control"><input type="checkbox" id="decor-choice" checked> Decorations</label><span class="saved" id="save-state" role="status"></span><button type="button" class="primary" id="pdf-button">Export PDF</button></div>
+<div class="actions"><label class="theme-control">Theme <select id="theme-choice"><option value="original">Original</option><option value="dark">Dark mode</option><option value="christmas">Christmas</option><option value="thanksgiving">Thanksgiving</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option><option value="halloween">Halloween</option><option value="patriotic">Patriotic</option><option value="auto">Automatic seasonal</option></select></label><label class="theme-control"><input type="checkbox" id="decor-choice" checked> Decorations</label><span class="saved" id="save-state" role="status"></span><button type="button" class="primary" id="pdf-button">Export PDF</button><button type="button" id="sample-toggle" aria-pressed="false">View Sample</button></div>
 </div><div id="seasonal-strip" aria-hidden="true" hidden></div></header>
 <main>
 <div class="hero"><div><h2 id="view-title"></h2><p class="muted" id="view-caption"></p></div>
@@ -370,6 +370,7 @@ try {
 } catch {
   storageIssue = 'Saved workspace could not be loaded. Restore a backup before editing.';
 }
+let personalWorkspace = null;
 let selected = currentDate();
 let view = 'day';
 let editing = null;
@@ -435,6 +436,7 @@ function validBackup(data) {
 
 function refreshSaveLabel() {
   const label = $('#save-state');
+  if(personalWorkspace){label.classList.remove('problem');label.textContent='Sample Mode — changes are temporary';return;}
   label.classList.toggle('problem', Boolean(storageIssue));
   const updated = state.updated[monthOf(selected)];
   label.textContent = storageIssue || (updated ? 'Saved on this device' : 'Autosave on this device');
@@ -442,6 +444,7 @@ function refreshSaveLabel() {
 
 function persist(month = monthOf(selected)) {
   if (month) state.updated[month] = new Date().toISOString();
+  if(personalWorkspace){refreshSaveLabel();return;}
   if (!storageIssue.startsWith('Saved workspace could not be loaded')) {
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
@@ -790,6 +793,8 @@ function updateRuleFields() {
 }
 
 function render() {
+  $('#sample-toggle').textContent=personalWorkspace?'Return to My Data':'View Sample';
+  $('#sample-toggle').setAttribute('aria-pressed',String(Boolean(personalWorkspace)));
   const month = monthOf(selected);
   const date = localDate(selected);
   $('#identity').textContent = [state.profile.owner, state.profile.role].filter(Boolean).join(' · ');
@@ -836,17 +841,19 @@ function downloadBackup() {
   const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type:'application/json' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'LSW-backup-' + currentDate() + '.json';
+  link.download = (personalWorkspace?'LSW-sample-backup-':'LSW-backup-') + currentDate() + '.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function restoreBackup(file) {
   if (!file) return;
+  const workspaceAtStart=personalWorkspace;
   try {
     const imported = JSON.parse(await file.text());
+    if(workspaceAtStart!==personalWorkspace)return;
     if (!validBackup(imported)) throw new Error('Invalid backup');
-    if (!window.confirm('Replace all entries and settings in this browser with this backup?')) return;
+    if (!window.confirm(personalWorkspace?'Replace temporary sample data with this backup?':'Replace all entries and settings in this browser with this backup?')) return;
     state = imported;
     storageIssue = '';
     persist(null);
@@ -934,6 +941,87 @@ $('#date-selection').addEventListener('change', event => {
   } else {
     event.target.value = view === 'day' ? selected : monthOf(selected);
   }
+});
+function createSampleWorkspace(){
+  const make=(n,name,start,end,section,weekdays,rule='weekly',nonworking='none',anchor='2025-07-01')=>({id:'sample-'+n,name,time:start,schedule:{start,end},section,weekdays,rule,nonworking,anchor,week:1});
+  const rows=[
+    make(1,'Review operational performance','08:00','08:30',0,[1,2,3,4,5]),
+    make(2,'Review safety and quality indicators','09:00','09:30',0,[1,2,3,4,5]),
+    make(3,'Leadership floor walkthrough','10:00','10:30',0,[1,2,3,4,5]),
+    make(4,'Review priority action items','15:30','16:00',0,[1,2,3,4,5]),
+    make(5,'Establish weekly strategic priorities','08:30','09:00',1,[1],'weekly','next'),
+    make(6,'Review workforce capacity','13:00','13:30',1,[2]),
+    make(7,'Continuous improvement review','13:00','14:00',1,[3]),
+    make(8,'Review departmental risks','14:00','14:30',1,[5]),
+    make(9,'Weekly performance summary','15:00','15:30',1,[5],'weekly','previous'),
+    make(10,'Talent development review','11:00','11:45',2,[2],'alternate'),
+    make(11,'Strategic initiative assessment','13:00','14:00',2,[4],'alternate'),
+    make(12,'Monthly financial performance review','12:00','13:00',2,[],'firstWork'),
+    make(13,'Monthly business performance assessment','13:00','14:00',2,[],'lastWork')
+  ];
+  const sample={version:1,profile:{owner:'Alex Morgan (Sample)',role:'Director of Operations',organization:'Example Operations Group'},activityMonths:{'2025-07':rows},days:{},updated:{}};
+  for(const [date,kind] of [['04','holiday'],['07','leave'],['25','leave']]) sample.days['2025-07-'+date]={kind,notes:'',marks:{},meetings:[]};
+  rows.push(make(14,'Quarterly Strategic Planning Workshop','14:00','15:00',3,[],'manual'));
+  sample.days['2025-07-29']={kind:'',notes:'',marks:{'sample-14':'p'},meetings:[]};
+  return sample;
+}
+function seedSampleHistory(){
+  const notes={
+    '01':'Reviewed June results. Prioritized throughput recovery and corrective actions for the next operating cycle.',
+    '02':'Identified recurring quality variation. Assigned root cause analysis to department leads.',
+    '03':'Confirmed holiday coverage and reviewed weekly performance ahead of the long weekend.',
+    '08':'Rebalanced staffing against forecast demand. Confirmed strategic priorities following leave.',
+    '09':'Reviewed improvement pipeline; approved a pilot to reduce process handoffs.',
+    '10':'Validated milestone progress and escalated a supplier dependency.',
+    '11':'Reviewed departmental risks and confirmed owners for mitigation actions.',
+    '14':'Aligned weekly priorities with the quarterly operating plan.',
+    '15':'Reviewed succession readiness and identified two development opportunities.',
+    '16':'Confirmed corrective action effectiveness and updated improvement priorities.',
+    '17':'Reviewed strategic initiative milestones; requested revised delivery estimates.',
+    '18':'Weekly performance improved. Continue monitoring quality and capacity constraints.',
+    '21':'Confirmed leadership priorities and resource commitments for the week.',
+    '22':'Reviewed capacity forecast and assigned follow-up on emerging demand risks.'
+  };
+  const meetings={
+    '02':['Supplier recovery discussion','11:00','11:30'],
+    '09':['Cross-functional process escalation','14:15','14:45'],
+    '15':['Budget variance discussion','14:00','14:30'],
+    '21':['Executive initiative alignment','11:00','11:45']
+  };
+  const rows=monthActivities('2025-07');
+  for(let n=1;n<=22;n++){
+    const dd=pad(n),key='2025-07-'+dd;
+    if(!isWorkday(localDate(key)))continue;
+    const day=writeDay(key);
+    day.notes=notes[dd]||'Reviewed operating priorities and confirmed follow-up ownership.';
+    for(const row of rows){
+      if(!planned(row,key))continue;
+      const origin=automaticSource(row,key);
+      const status=(n===10&&row.id==='sample-3')||(n===18&&row.id==='sample-8')?'x':(n===9&&row.id==='sample-4')||(n===16&&row.id==='sample-7')?'w':'c';
+      day.marks[row.id]=status;
+      if(status==='c'&&origin&&!nominal(row,key))(day.automaticOrigins||={})[row.id]=origin;
+    }
+    if(meetings[dd]){
+      const [title,start,end]=meetings[dd];
+      day.meetings.push({id:'sample-meeting-'+dd,title,time:start,schedule:{start,end},status:'c',include:true});
+    }
+  }
+}
+$('#sample-toggle').addEventListener('click',()=>{
+  if(personalWorkspace){
+    ({state,selected,view,storageIssue}=personalWorkspace);
+    personalWorkspace=null;
+  }else{
+    personalWorkspace={state,selected,view,storageIssue};
+    state=createSampleWorkspace();
+    storageIssue='';
+    selected='2025-07-22';
+    view='month';
+    seedSampleHistory();
+  }
+  editing=editingMeeting=editingOccurrence=activeCell=null;
+  if($('#cell-dialog').open)$('#cell-dialog').close();
+  render();
 });
 $('#pdf-button').addEventListener('click', () => {
   prepareReport();
