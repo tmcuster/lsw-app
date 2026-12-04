@@ -1068,6 +1068,7 @@ function seedSampleHistory(){
       if(!planned(row,key))continue;
       const origin=automaticSource(row,key);
       const status=(n===10&&row.id==='sample-3')||(n===18&&row.id==='sample-8')?'x':(n===9&&row.id==='sample-4')||(n===16&&row.id==='sample-7')?'w':'c';
+      if((n===3&&row.id==='sample-2')||(n===14&&row.id==='sample-5')||(n===17&&row.id==='sample-4')){day.marks[row.id]='p';continue;}
       day.marks[row.id]=status;
       if(status==='c'&&origin&&!nominal(row,key))(day.automaticOrigins||={})[row.id]=origin;
     }
