@@ -191,6 +191,13 @@ main:has(.daily-grid) .nav{margin-bottom:.55rem}
   #content .editor form{row-gap:.45rem}
   #content .editor .field{margin-bottom:.3rem}
 }
+#cell-dialog:has(.unresolved-list){width:740px}
+.unresolved-list{width:100%;max-height:55vh;overflow:auto;font-size:.85rem}
+.unresolved-heading,.unresolved-row{display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:.75rem;align-items:center;text-align:left;padding:.55rem .7rem}
+.unresolved-heading{position:sticky;top:0;background:var(--surface);font-weight:700;border-bottom:1px solid var(--line);z-index:1}
+#cell-dialog .unresolved-row{width:100%;font-size:.85rem;font-weight:400;line-height:1.35;border:0;border-bottom:1px solid var(--line);border-radius:0}
+#cell-dialog .unresolved-row:hover{outline:1px solid var(--line);outline-offset:-1px}
+.unresolved-row span{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -201,11 +208,12 @@ main:has(.daily-grid) .nav{margin-bottom:.55rem}
 </div><div id="seasonal-strip" aria-hidden="true" hidden></div></header>
 <main>
 <div class="hero"><div><h2 id="view-title"></h2><p class="muted" id="view-caption"></p></div>
-<div class="date-controls"><button type="button" id="prev" aria-label="Previous date">‹</button><input id="date-selection" aria-label="Date"><button type="button" id="next" aria-label="Next date">›</button><button type="button" id="today">Today</button></div></div>
+<div id="unresolved-notice" hidden></div><div class="date-controls"><button type="button" id="prev" aria-label="Previous date">‹</button><input id="date-selection" aria-label="Date"><button type="button" id="next" aria-label="Next date">›</button><button type="button" id="today">Today</button></div></div>
 <nav class="nav" aria-label="Workspace"><button type="button" data-view="day">Daily workspace</button><button type="button" data-view="month">Monthly tracker</button><button type="button" data-view="settings">Setup &amp; backup</button></nav>
 <section id="content"></section>
 </main>
 </div>
+<dialog id="remove-activity-dialog" aria-labelledby="remove-activity-title"><h3 id="remove-activity-title">Remove Activity?</h3><p>Remove <strong id="remove-activity-name"></strong> from the selected month and all future months?</p><ul><li>Completed, withdrawn and not completed records will remain.</li><li>Blank or planned occurrences will be removed.</li><li>Future recurring occurrences will stop.</li></ul><p id="remove-activity-count" role="status"></p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button value="remove" style="background:#a52222!important;color:white!important">Remove activity</button></form></dialog>
 <dialog id="cell-dialog" aria-labelledby="cell-title"><h3 id="cell-title"></h3><p id="cell-date" class="muted"></p><div id="cell-actions" class="actions"></div><div class="actions"><button type="button" id="close-cell">Cancel</button></div></dialog>
 <div id="seasonal-particles" aria-hidden="true" hidden></div><div id="report" class="report"></div>
 <script>
@@ -459,7 +467,7 @@ function persist(month = monthOf(selected)) {
 function monthActivities(month) {
   if (Object.hasOwn(state.activityMonths, month)) return state.activityMonths[month];
   const prior = Object.keys(state.activityMonths).filter(key => key < month).sort().pop();
-  return (prior ? state.activityMonths[prior] : []).filter(activity => activity.section !== 3);
+  return (prior ? state.activityMonths[prior] : []).filter(activity => activity.section !== 3 && !activity.retired);
 }
 
 function lockMonth(month) {
@@ -544,7 +552,7 @@ function automaticSource(activity,key) {
       const source=dateKey(d);
       if(isWorkday(d)) break;
       const row=linkedActivity(activity,monthOf(key),monthOf(source));
-      if(!row||row.nonworking!==direction||!nominal(row,source)) continue;
+      if(!row||row.retired||row.nonworking!==direction||!nominal(row,source)) continue;
       if(['c','x','skip'].includes(dayData(source).marks[row.id])||dayData(source).times?.[row.id]) continue;
       if(Object.values(state.days).some(day=>day.rescheduled?.[row.id]===source)) continue;
       return source;
@@ -582,6 +590,7 @@ function occurrenceClaimed(activity,key,source){
   return false;
 }
 function planned(activity,key){
+  if(activity.retired) return false;
   if(!isWorkday(localDate(key))) return false;
   const source=nominal(activity,key)?key:automaticSource(activity,key);
   return Boolean(source)&&!occurrenceClaimed(activity,key,source);
@@ -591,6 +600,7 @@ function statusFor(activity, key) {
 }
 
 function setMark(activity, key, status) {
+  if(activity.retired)return;
   const origin=automaticSource(activity,key);
   const day=writeDay(key), marks=day.marks;
   if(status==='c'&&origin&&!nominal(activity,key)) (day.automaticOrigins||={})[activity.id]=origin;
@@ -638,7 +648,7 @@ function renderDay() {
     return '<div class="activity"><span class="activity-time-cell">'+esc(timeText(v.start)||'—')+'</span><span class="activity-time-cell">'+esc(timeText(v.end)||'—')+'</span><div><div class="activity-name">'+esc(meeting?row.title:row.name.replace(/\\s*\\(\\d{2}:?\\d{2}\\)\\s*$/,''))+'</div><div class="activity-meta">'+esc(meeting?'Worklog':sections[row.section])+(legacy?' · '+esc(legacy):'')+(adjusted?' · Time adjusted':'')+(!meeting&&automaticSource(row,selected)?' · Automatically moved from '+esc(dayLabel(localDate(automaticSource(row,selected)))):'')+(!meeting&&data.rescheduled?.[row.id]?' · Rescheduled from '+esc(dayLabel(localDate(data.rescheduled[row.id]))):'')+'</div></div><div class="status-group">'+(meeting?meetingButtons(row):stateButtons(row,selected))+'</div><button type="button" '+(meeting?'data-meeting-edit':'data-occurrence-edit')+'="'+row.id+'" aria-label="Edit time" title="Edit time">✎</button></div>';
   }).join('');
   const occurrence=due.find(row=>row.id===editingOccurrence);
-  const occurrenceEditor=occurrence?`<form id="occurrence-form"><h3>Edit time for ${esc(occurrence.name)}</h3><p class="muted">${esc(dayLabel(localDate(selected)))} only</p>${timeFields('occ',occurrenceSchedule(occurrence,selected))}<div class="actions"><button type="submit">Save this occurrence</button><label>Reschedule to <input type="date" id="occ-destination" min="${esc(dateKey(shift(localDate(selected),1)))}" max="2199-12-31"></label><button type="submit" value="reschedule">Reschedule this occurrence</button><button type="button" id="cancel-occurrence">Cancel</button><button type="button" id="restore-occurrence">Restore standard time</button></div><p id="occ-error" class="error" role="alert"></p></form>`:'';
+  const occurrenceEditor=occurrence?`<form id="occurrence-form"><h3>Edit time for ${esc(occurrence.name)}</h3><p class="muted">${esc(dayLabel(localDate(selected)))} only</p>${timeFields('occ',occurrenceSchedule(occurrence,selected))}<div class="actions"><button type="submit" style="background:#18743d!important;color:white!important;border-color:#18743d!important">Save this occurrence</button><label>Reschedule to <input type="date" id="occ-destination" min="${esc(dateKey(shift(localDate(selected),1)))}" max="2199-12-31"></label><button type="submit" value="reschedule">Reschedule this occurrence</button><button type="button" id="cancel-occurrence">Cancel</button><button type="button" id="restore-occurrence">Restore standard time</button>${occurrence.retired?'':'<button type="button" id="remove-occurrence-activity" style="background:#a52222!important;color:white!important">Remove activity</button>'}</div><p id="occ-error" class="error" role="alert"></p></form>`:'';
   const meetings = sortedMeetings.filter(entry => entry.include === false).map(entry =>
     '<div class="log-row"><button type="button" class="pill ' + entry.status + '" data-meeting-status="' + entry.id +
     '" aria-label="' + esc((entry.status === 'c' ? 'Mark planned: ' : 'Mark completed: ') + entry.title) +
@@ -727,7 +737,7 @@ function sizeWideTracker(){
 window.addEventListener('resize',sizeWideTracker);
 function renderSettings() {
   const month = monthOf(selected);
-  const activities = monthActivities(month);
+  const activities = monthActivities(month).filter(row=>!row.retired);
   const activity = activities.find(item => item.id === editing) ||
     { name:'', time:'', section:3, rule:'manual', weekdays:[1], week:1, anchor:selected };
   const sectionOptions = sections.map((name, i) =>
@@ -756,8 +766,8 @@ function renderSettings() {
             <label id="anchor-field">Date in a scheduled week <input id="activity-anchor" type="date" value="${esc(activity.anchor || selected)}"></label>
             <label id="week-field">Calendar week <input id="activity-week" type="number" min="1" max="6" value="${activity.week}"></label>
             <label id="activity-scope-field">Apply changes to <select id="activity-scope"><option value="future" selected>Current month and all future months</option><option value="month">Current month only</option></select></label>
-            <div class="actions"><button id="save-activity-button" class="primary" type="submit">Save activity</button><button type="button" id="cancel-activity">Cancel</button>
-              ${editing !== 'new' ? '<button type="button" id="remove-activity">Remove activity</button>' : ''}</div>
+            <div class="actions"><button id="save-activity-button" style="background:#18743d!important;color:white!important;border-color:#18743d!important" class="primary" type="submit">Save activity</button><button type="button" id="cancel-activity">Cancel</button>
+              ${editing !== 'new' ? '<button type="button" id="remove-activity" style="background:#a52222;color:white">Remove activity</button>' : ''}</div>
             <p id="activity-error" class="error" role="alert"></p>
           </form></div>` : ''}
         <div class="scroll"><table><thead><tr><th>Activity</th><th>Section</th><th>Recurrence</th><th></th></tr></thead><tbody>
@@ -792,6 +802,64 @@ function updateRuleFields() {
   $('#nonworking-field').hidden = !['weekly','alternate','nth','last'].includes(rule);
 }
 
+function unresolvedActivities(){
+  const today=personalWorkspace?'2025-07-22':currentDate();
+  const first=Object.keys(state.activityMonths).sort()[0];
+  const result=[];
+  if(!first)return result;
+  for(let month=first;month<=monthOf(today);month=nextMonth(month,1)){
+    const rows=monthActivities(month);
+    for(const {key,outside} of calendar(month).flat()){
+      if(outside||key>=today)continue;
+      for(const row of rows)if(statusFor(row,key)==='p')result.push({key,name:row.name});
+    }
+  }
+  return result;
+}
+function renderUnresolved(){
+  const notice=$('#unresolved-notice');
+  const items=view==='day'?unresolvedActivities():[];
+  notice.hidden=view!=='day';
+  notice.innerHTML=items.length?'<button type="button" id="review-unresolved" style="background:#f8dddd!important;color:#8c252c!important;border-color:#c77b80!important">⚠ '+items.length+' unresolved activit'+(items.length===1?'y':'ies')+'</button>':'<span role="status" style="display:inline-block;padding:.48rem .78rem;border:1px solid #91c5a1;border-radius:7px;background:#e1f3e5;color:#22623a;font-weight:650">✓ No unresolved activities</span>';
+  if(items.length)$('#review-unresolved').onclick=()=>{
+    activeCell=null;
+    $('#cell-title').textContent='Unresolved activities';
+    $('#cell-date').textContent='Previous dates requiring a status';
+    $('#cell-actions').innerHTML='<div class="unresolved-list"><div class="unresolved-heading"><span>Date</span><span>Activity</span></div>'+items.map(item=>'<button type="button" class="unresolved-row" data-unresolved-day="'+esc(item.key)+'"><span>'+esc(formatDate(localDate(item.key),{month:'short',day:'numeric',year:'numeric'}))+'</span><span>'+esc(item.name)+'</span></button>').join('')+'</div>';
+    $('#cell-actions').querySelectorAll('[data-unresolved-day]').forEach(button=>button.onclick=()=>{$('#cell-dialog').close();selectDate(button.dataset.unresolvedDay,'day');});
+    $('#cell-dialog').showModal();
+  };
+}
+async function removeRecurringActivity(activity,month){
+  if(!activity||activity.retired)return false;
+  const months=[month,...Object.keys(state.activityMonths).filter(k=>k>month).sort()];
+  const targets=months.map(key=>({key,row:linkedActivity(activity,month,key)})).filter(x=>x.row);
+  let unresolved=0;
+  const today=personalWorkspace?'2025-07-22':currentDate();
+  for(const {key,row} of targets)for(const d of calendar(key).flat())if(!d.outside&&d.key<today&&statusFor(row,d.key)==='p')unresolved++;
+  const confirmed=await new Promise(resolve=>{
+    const dialog=$('#remove-activity-dialog');
+    $('#remove-activity-name').textContent=activity.name;
+    $('#remove-activity-count').textContent=unresolved+' unresolved past occurrence(s) in affected months will be removed.';
+    dialog.returnValue='cancel';
+    dialog.addEventListener('close',()=>resolve(dialog.returnValue==='remove'),{once:true});
+    dialog.showModal();
+  });
+  if(!confirmed)return false;
+  for(const {key,row} of targets){
+    const rows=lockMonth(key);
+    let retained=false;
+    for(const [date,day] of Object.entries(state.days)){
+      if(monthOf(date)!==key)continue;
+      if(['c','w','x'].includes(day.marks[row.id])){retained=true;continue;}
+      delete day.marks[row.id];
+      for(const field of ['times','rescheduled','automaticOrigins'])if(day[field])delete day[field][row.id];
+    }
+    state.activityMonths[key]=retained?rows.map(x=>x.id===row.id?{...x,retired:true}:x):rows.filter(x=>x.id!==row.id);
+    state.updated[key]=new Date().toISOString();
+  }
+  return true;
+}
 function render() {
   $('#sample-toggle').textContent=personalWorkspace?'Return to My Data':'View Sample';
   $('#sample-toggle').setAttribute('aria-pressed',String(Boolean(personalWorkspace)));
@@ -812,6 +880,7 @@ function render() {
   document.querySelectorAll('[data-view]').forEach(button =>
     button.setAttribute('aria-current', String(button.dataset.view === view)));
   refreshSaveLabel();
+  renderUnresolved();
   ({ day:renderDay, month:renderTracker, settings:renderSettings })[view]();
 }
 
@@ -825,6 +894,7 @@ function selectDate(key, mode = view) {
 }
 
 function openCell(activity, key) {
+  if(!activity||activity.retired)return;
   activeCell = { activity, key };
   $('#cell-title').textContent = activity.name;
   const kind = dayData(key).kind;
@@ -1062,7 +1132,7 @@ $('#content').addEventListener('change', event => {
     case 'backup-file': restoreBackup(event.target.files[0]); event.target.value = ''; break;
   }
 });
-$('#content').addEventListener('click', event => {
+$('#content').addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit') return;
   const { mark, id:activityId, cell, openDay, edit, meetingStatus, meetingEdit } = button.dataset;
@@ -1095,7 +1165,7 @@ $('#content').addEventListener('click', event => {
   } else {
     switch (button.id) {
       case 'schedule-activity': {
-        const available = monthActivities(monthOf(selected));
+        const available = monthActivities(monthOf(selected)).filter(row=>!row.retired);
         activeCell = null;
         $('#cell-title').textContent = 'Add or reschedule an activity';
         $('#cell-date').textContent = dayLabel(localDate(selected));
@@ -1123,11 +1193,10 @@ $('#content').addEventListener('click', event => {
       }
       case 'new-activity': editing = 'new'; render(); $('#activity-name').focus(); break;
       case 'cancel-activity': editing = null; render(); break;
+      case 'remove-occurrence-activity':
       case 'remove-activity':
-        if (window.confirm('Remove this activity from the selected month and future months that have not been started?')) {
-          const month = monthOf(selected);
-          state.activityMonths[month] = lockMonth(month).filter(item => item.id !== editing);
-          editing = null;
+        if (await removeRecurringActivity(monthActivities(monthOf(selected)).find(item=>item.id===(button.id==='remove-activity'?editing:editingOccurrence)),monthOf(selected))) {
+          editing = editingOccurrence = null;
           persist();
           render();
         }
