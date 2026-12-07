@@ -54,6 +54,9 @@ html:is([data-theme="dark"],[data-theme="halloween"]) :is(#pdf-button,#sample-to
 html:is([data-theme="dark"],[data-theme="halloween"]) #save-activity-button{color:#14212b}
 #seasonal-strip{display:flex;justify-content:space-evenly;align-items:center;gap:.4rem;height:30px;overflow:hidden;border-top:1px solid #ffffff30;background:var(--header);pointer-events:none;font-size:17px}
 #seasonal-strip span{flex:none}
+html:is([data-theme="fall"],[data-theme="halloween"],[data-theme="winter"],[data-theme="spring"],[data-theme="summer"]) #seasonal-strip{font-size:25px}
+html[data-theme="summer"] :is(#seasonal-strip,#seasonal-particles) span{color:#ffca28;text-shadow:0 0 3px #f5a623;font-family:Arial,sans-serif}
+html[data-theme="summer"] #seasonal-particles span{opacity:.65}
 html[data-theme="christmas"] #seasonal-strip span{width:10px;height:15px;border-radius:45% 45% 55% 55%;background:var(--bulb);box-shadow:0 0 8px var(--bulb);position:relative}
 html[data-theme="christmas"] #seasonal-strip span::before{content:"";position:absolute;top:-3px;left:2px;width:6px;height:4px;background:#a5b6a0}
 html[data-theme="patriotic"] #seasonal-strip{background:repeating-linear-gradient(0deg,#a92538 0 5px,#fff 5px 10px);color:#18365d;text-shadow:0 0 3px white}
@@ -272,7 +275,7 @@ const decorChoice = document.getElementById('decor-choice');
 const seasonalStrip = document.getElementById('seasonal-strip');
 const seasonalParticles = document.getElementById('seasonal-particles');
 const decorSets = {
- christmas:['🎄','❄'], thanksgiving:['🦃 🌾 🎃 🌽',''], winter:['❄ ✧ ❅','❄'], spring:['🌷 🌸 🦋 🌼','🌸'], summer:['☀️ 🌴 🌊 🐚',''], fall:['🍁 🍂 🌰','🍁 🍂'], halloween:['🎃 🕸️ 🦇 👻','🦇'], patriotic:['★ ☆ ★','']
+ christmas:['🎄','❄'], thanksgiving:['🦃 🌾 🎃 🌽',''], winter:['❄ ✧ ❅','❄'], spring:['🌷 🌸 🦋 🌼','🌸'], summer:['☀','☀'], fall:['🍁 🍂 🌰','🍁 🍂'], halloween:['🦇 🎃','🦇 🎃'], patriotic:['★ ☆ ★','']
 };
 let renderedDecor = '';
 function applyDecor(theme) {
@@ -324,7 +327,7 @@ function applyDecor(theme) {
      const el=document.createElement('span');
      el.textContent=symbols[i%symbols.length];
      el.style.setProperty('--left',(i%2===0?1+i%3:96-i%3)+'%');
-     el.style.setProperty('--size',((12+i%4*4)*(key==='winter'||key==='christmas'?2:1))+'px');
+     el.style.setProperty('--size',((12+i%4*4)*(key==='winter'?3:key==='christmas'?2:['fall','halloween','spring','summer'].includes(key)?1.5:1))+'px');
      el.style.setProperty('--duration',(15+i%5*3)+'s');
      el.style.setProperty('--delay',(-i*3)+'s');
      el.style.setProperty('--drift',(i%2===0?18:-18)+'px');
