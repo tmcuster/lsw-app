@@ -237,7 +237,23 @@ body.touring:has(#tour-panel.tour-centered) #content{width:100%!important}
 #tour-option{min-height:150px}
 .time-picks label.tour-highlight{border-radius:5px}
 body.touring #tour-panel{position:fixed!important;margin:0!important;}body.touring{padding-bottom:0!important;}body.touring #tour-panel:not(.tour-centered){max-height:calc(100vh - 24px)!important;overflow:auto!important;}#tour-option[hidden]{display:none!important;}body.touring.tour-daily-layout main{padding-inline:clamp(16px,2.2vw,40px)}body.touring.tour-daily-layout #content{width:calc(100% - var(--daily-tour-reserve,300px))!important;max-width:none;margin-left:0;margin-right:auto;box-sizing:border-box;}body.touring.tour-daily-layout .daily-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}body.touring.tour-daily-layout .meeting-form .time-picks{flex-wrap:nowrap;gap:.35rem}@media(max-width:1050px){body.touring.tour-daily-layout #content{width:100%!important;}body.touring.tour-daily-layout .daily-grid{grid-template-columns:1fr}}#tour-instruction:empty,#tour-action:empty{display:none;}body.touring.tour-daily-layout #tour-panel{padding:12px 14px;}body.touring.tour-daily-layout #tour-panel .actions:first-child{flex-wrap:wrap;}
-</style></head>
+</style><style>
+#reminder-dialog{width:min(760px,94vw);max-height:85vh;overflow:auto}
+#reminder-dialog .reminder-row{display:flex;align-items:center;gap:.5rem;padding:.55rem 0;border-bottom:1px solid var(--border,#888);flex-wrap:wrap}
+#reminder-dialog .reminder-copy{flex:1;min-width:180px;overflow-wrap:anywhere}
+#reminder-dialog .reminder-meta{font-size:.8em;opacity:.85}
+#reminder-dialog .reminder-add{display:flex;gap:.5rem;margin-top:.7rem}
+#reminder-input{flex:1;min-width:0}
+#reminder-button{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;padding:.2rem .85rem;font-size:.85rem;min-width:245px;max-width:100%;flex-wrap:wrap}
+#reminder-button .reminder-label{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+#reminder-confirm{margin:.65rem 0;padding:.65rem;border:1px solid #a52222;border-radius:7px}
+#reminder-confirm .actions{justify-content:flex-end}
+.reminder-count{border-radius:12px;padding:1px 7px;font-weight:bold;background:#555;color:white}
+.reminder-count.incoming{background:#eab308;color:#171717}
+.reminder-count.outgoing{background:#18743d;color:white}
+#reminder-dialog .reminder-delete{background:#a52222!important;color:white!important}
+#reminder-dialog .reminder-save{background:#18743d!important;color:white!important}
+</style><style>#reminder-dialog:has(#tour-panel){overflow:visible}#reminder-dialog #tour-panel{box-sizing:border-box;min-width:0;max-width:calc(100vw - 24px);z-index:10001}</style><style>#reminder-dialog #tour-arrow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10002}</style></head>
 <body>
 <div id="app">
 <header><div class="bar">
@@ -255,6 +271,7 @@ body.touring #tour-panel{position:fixed!important;margin:0!important;}body.touri
 <aside id="tour-panel" hidden aria-label="Interactive walkthrough"><div class="actions"><strong id="tour-progress"></strong><button id="tour-exit" type="button">Exit walkthrough</button></div><h3 id="tour-title"></h3><p id="tour-instruction"></p><div id="tour-option" hidden></div><p id="tour-action"></p><p id="tour-feedback" role="status"></p><div class="actions"><button id="tour-back">Back</button><button id="tour-skip">Skip</button><button id="tour-next" class="primary">Next</button></div></aside>
 <aside id="tour-reference" hidden></aside><svg id="tour-arrow" hidden aria-hidden="true"><defs><marker id="tour-tip" markerWidth="24" markerHeight="24" refX="20" refY="12" viewBox="0 0 24 24" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L24 12 L0 24 Z" fill="#ff2020"/></marker></defs><line stroke="#ff2020" stroke-width="8" stroke-linecap="round" marker-end="url(#tour-tip)"/></svg>
 <dialog id="remove-activity-dialog" aria-labelledby="remove-activity-title"><h3 id="remove-activity-title">Remove Activity?</h3><p>Remove <strong id="remove-activity-name"></strong> from the selected month and all future months?</p><ul><li>Completed, withdrawn and not completed records will remain.</li><li>Blank or planned occurrences will be removed.</li><li>Future recurring occurrences will stop.</li></ul><p id="remove-activity-count" role="status"></p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button value="remove" style="background:#a52222!important;color:white!important">Remove activity</button></form></dialog>
+<dialog id="reminder-dialog" aria-labelledby="reminder-title"><div class="actions" style="justify-content:space-between"><h2 id="reminder-title">Daily Notes</h2><button type="button" id="reminder-close">Close ×</button></div><div id="reminder-body"></div></dialog>
 <dialog id="cell-dialog" aria-labelledby="cell-title"><h3 id="cell-title"></h3><p id="cell-date" class="muted"></p><div id="cell-actions" class="actions"></div><div class="actions"><button type="button" id="close-cell">Cancel</button></div></dialog>
 <div id="seasonal-particles" aria-hidden="true" hidden></div><div id="report" class="report"></div>
 <script>
@@ -466,7 +483,7 @@ function validBackup(data) {
     Number.isInteger(activity.week) && activity.week >= 1 && activity.week <= 6 &&
     Array.isArray(activity.weekdays) && activity.weekdays.every(n => Number.isInteger(n) && n >= 0 && n <= 6) &&
     (activity.rule !== 'alternate' || validDay(activity.anchor));
-  return record(data) && data.version === 1 && record(data.profile) &&
+  return record(data) && (data.reminders===undefined || (Array.isArray(data.reminders) && data.reminders.every(n=>record(n)&&typeof n.id==="string"&&/^[a-z0-9-]+$/.test(n.id)&&typeof n.text==="string"&&n.text.trim().length>0&&typeof n.created==="string"&&validDay(n.created)&&typeof n.anchor==="string"&&validDay(n.anchor)&&n.anchor>=n.created)&&new Set(data.reminders.map(n=>n.id)).size===data.reminders.length)) && data.version === 1 && record(data.profile) &&
     valuesAreStrings(data.profile, ['owner','role','organization']) &&
     record(data.activityMonths) && Object.entries(data.activityMonths).every(([key, rows]) =>
       validKey(key) && Array.isArray(rows) && rows.every(validActivity) && new Set(rows.map(row => row.id)).size === rows.length) &&
@@ -670,6 +687,87 @@ function legend(print = false) {
     ).join('') + '</div>';
 }
 
+// Reminders are independent of work logs and recurrence records.
+const reminderSeen=new WeakMap();
+let reminderEdit=null;
+function reminderNext(key){
+ for(let d=shift(localDate(key),1);dateKey(d)<='2199-12-31';d=shift(d,1))if(isWorkday(d))return dateKey(d);
+ return null;
+}
+function reminderAge(created,key){
+ let count=0;
+ for(let d=shift(localDate(created),1);dateKey(d)<=key;d=shift(d,1))if(isWorkday(d))count++;
+ return count;
+}
+function reminderDue(n){
+ const first=reminderNext(n.anchor);
+ if(!first)return null;
+ // Overdue notes follow the actual working day, not arbitrary date browsing.
+ const clock=personalWorkspace?'2025-07-22':currentDate();
+ if(first>=clock)return first;
+ return isWorkday(localDate(clock))?clock:reminderNext(clock);
+}
+function reminderLists(key){
+ const next=reminderNext(key),today=[],outgoing=[];
+ for(const n of state.reminders||[]){
+  const due=reminderDue(n);
+  if(due===key)today.push(n);
+  else if(next&&due===next&&n.anchor<=key)outgoing.push(n);
+ }
+ const order=(a,b)=>a.created.localeCompare(b.created);
+ return {today:today.sort(order),outgoing:outgoing.sort(order),next};
+}
+function reminderButton(){
+ const {today,outgoing}=reminderLists(selected);
+ return '<button type="button" id="reminder-button" title="Notes for today / next working day">Notes <span class="reminder-label">Today <span class="reminder-count '+(today.length?'incoming':'')+'" aria-label="Today '+today.length+'">'+today.length+'</span></span><span class="reminder-label">Next Day <span class="reminder-count '+(outgoing.length?'outgoing':'')+'" aria-label="Next working day '+outgoing.length+'">'+outgoing.length+'</span></span></button>';
+}
+function reminderDate(key){return key?formatDate(localDate(key),{month:'short',day:'numeric',year:'numeric'}):'No available working day';}
+function renderReminderDialog(){
+ const {today,outgoing,next}=reminderLists(selected);
+ const row=(n,incoming)=>{
+  const age=reminderAge(n.created,selected),first=reminderNext(n.anchor),due=reminderDue(n);
+  const carried=[n.anchor!==n.created?'Manually carried from '+reminderDate(n.anchor):'',first&&due>first?'Automatically carried from '+reminderDate(first):''].filter(Boolean).join(' · ');
+  return '<div class="reminder-row"><div class="reminder-copy"><strong>'+esc(n.text)+'</strong><div class="reminder-meta">Created: '+esc(reminderDate(n.created))+(carried?' · '+esc(carried):'')+'</div><span style="font-size:.8em;color:'+(age>=3?'#ef4444':age===2?'#b58900':'inherit')+'">'+age+' working '+(age===1?'day':'days')+' old</span></div>'+(incoming?'<button type="button" data-reminder-carry="'+n.id+'" '+(!next?'disabled':'')+'>Carry Over</button>':'<button type="button" data-reminder-edit="'+n.id+'">Edit</button>')+'<button type="button" class="reminder-delete" data-reminder-delete="'+n.id+'">Delete</button></div>';
+ };
+ $('#reminder-body').innerHTML='<h3>Notes for Today ('+today.length+')</h3><p class="muted">'+esc(reminderDate(selected))+'</p>'+(today.map(n=>row(n,true)).join('')||'<p class="muted">No outstanding notes for today.</p>')+'<hr><h3>Next Day Notes ('+outgoing.length+')</h3><p class="muted">'+esc(reminderDate(next))+'</p>'+(outgoing.map(n=>row(n,false)).join('')||'<p class="muted">No notes for the next working day.</p>')+'<form id="reminder-form" class="reminder-add"><input id="reminder-input" aria-label="New note" placeholder="Enter a new note..." required maxlength="1000" '+(!next?'disabled':'')+'><button class="reminder-save" type="submit" '+(!next?'disabled':'')+'>Add</button></form>';
+}
+function openReminders(){
+ reminderEdit=null;
+ renderReminderDialog();
+ if(!$('#reminder-dialog').open)$('#reminder-dialog').showModal();
+ let seen=reminderSeen.get(state);if(!seen)reminderSeen.set(state,seen=new Set());seen.add(selected);
+}
+function refreshReminders(){
+ persist();
+ const button=$('#reminder-button');if(button)button.outerHTML=reminderButton();
+ reminderEdit=null;renderReminderDialog();
+}
+$('#reminder-close').onclick=()=>$('#reminder-dialog').close();
+$('#reminder-dialog').addEventListener('submit',e=>{
+ if(e.target.id!=='reminder-form')return;e.preventDefault();
+ const value=$('#reminder-input').value.trim();if(!value||!reminderNext(selected))return;
+ const rows=state.reminders||=([]);
+ const existing=rows.find(n=>n.id===reminderEdit);
+ if(existing)existing.text=value;else rows.push({id:id(),text:value,created:selected,anchor:selected});
+ refreshReminders();$('#reminder-input').focus();
+});
+$('#reminder-dialog').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const {reminderCarry,reminderDelete,reminderEdit:editId}=b.dataset;
+ const n=(state.reminders||[]).find(n=>n.id===(reminderCarry||reminderDelete||editId));if(!n)return;
+ if(editId){reminderEdit=n.id;$('#reminder-input').value=n.text;$('#reminder-form button').textContent='Save';$('#reminder-input').focus();return;}
+ if(reminderCarry){if(!reminderNext(selected))return;n.anchor=selected;}
+ else if(reminderDelete){
+  $('#reminder-confirm')?.remove();
+  const panel=document.createElement('div');panel.id='reminder-confirm';panel.setAttribute('role','group');panel.setAttribute('aria-label','Confirm note deletion');
+  panel.innerHTML='<strong>Delete this note?</strong><p>'+esc(n.text)+'</p><div class="actions"><button type="button" id="reminder-cancel-delete">Cancel</button><button type="button" class="reminder-delete" id="reminder-confirm-delete">Delete Note</button></div>';
+  b.closest('.reminder-row').after(panel);
+  $('#reminder-cancel-delete').onclick=()=>{panel.remove();b.focus();};
+  $('#reminder-confirm-delete').onclick=()=>{state.reminders=state.reminders.filter(x=>x.id!==n.id);refreshReminders();};
+  $('#reminder-cancel-delete').focus();panel.scrollIntoView({block:'nearest'});return;
+ }
+ refreshReminders();
+});
 function renderDay() {
   const data = dayData(selected);
   const all = monthActivities(monthOf(selected));
@@ -705,7 +803,7 @@ function renderDay() {
         ${activities ? '<div class="activity activity-head"><span>Start</span><span>End</span><span>Activity</span><span class="status-group">Status</span><span></span></div>'+activities : '<p class="empty">No activities scheduled for this day.</p>'}${occurrenceEditor}
         ${all.length ? '<p class="status-help"><button type="button" id="schedule-activity">Add or reschedule an activity</button></p>' : ''}
       </div></section>
-      <div class="daily-right"><section class="card"><div class="card-head"><h3>Work log</h3></div><div class="card-body">
+      <div class="daily-right"><section class="card"><div class="card-head"><h3>Work log</h3>${reminderButton()}</div><div class="card-body">
         ${localDate(selected).getDay() % 6 === 0 ? '<p class="day-message muted">Weekend entries appear in a PDF appendix if you add them.</p>' : ''}
         <div class="field"><label for="notes">Work notes</label>
           <textarea id="notes" placeholder="What did you work on today?">
@@ -909,7 +1007,7 @@ function render() {
   const date = localDate(selected);
   $('#identity').textContent = [state.profile.owner, state.profile.role].filter(Boolean).join(' · ');
   $('#view-title').textContent = view === 'day' ? dayLabel(date) : monthLabel(month);
-  $('#view-caption').textContent = view === 'day' ? (selected === currentDate() ? 'Today' : 'Daily workspace') :
+  $('#view-caption').textContent = view === 'day' ? (personalWorkspace ? (selected === '2025-07-22' ? 'Today — current day for this sample' : 'Daily workspace') : (selected === currentDate() ? 'Today' : 'Daily workspace')) :
     (view === 'month' ? 'Select a date to open its work log, or a cell to update an activity.' : 'Manage recurring activities, the PDF header, and your backup.');
   $('#date-selection').type = view === 'day' ? 'date' : 'month';
   $('#date-selection').min = view === 'day' ? '1900-01-01' : '1900-01';
@@ -924,6 +1022,7 @@ function render() {
   refreshSaveLabel();
   renderUnresolved();
   ({ day:renderDay, month:renderTracker, settings:renderSettings })[view]();
+  if(view==='day'&&!tour&&!personalWorkspace&&selected===currentDate()&&reminderLists(selected).today.length&&!reminderSeen.get(state)?.has(selected)&&!document.querySelector('dialog[open]'))openReminders();
 }
 
 function selectDate(key, mode = view) {
@@ -1080,6 +1179,12 @@ function createSampleWorkspace(){
   for(const [date,kind] of [['04','holiday'],['07','leave'],['25','leave']]) sample.days['2025-07-'+date]={kind,notes:'',marks:{},meetings:[]};
   rows.push(make(14,'Quarterly Strategic Planning Workshop','14:00','15:00',3,[],'manual'));
   sample.days['2025-07-29']={kind:'',notes:'',marks:{'sample-14':'p'},meetings:[]};
+  sample.reminders=[
+    {id:'sample-note-old',text:'Review corrective action progress with department leads',created:'2025-07-17',anchor:'2025-07-17'},
+    {id:'sample-note-manual',text:'Validate staffing forecast assumptions',created:'2025-07-18',anchor:'2025-07-21'},
+    {id:'sample-note-new',text:'Review updated operational KPI dashboard',created:'2025-07-21',anchor:'2025-07-21'},
+    {id:'sample-note-next',text:'Prepare talking points for the improvement review',created:'2025-07-22',anchor:'2025-07-22'}
+  ];
   return sample;
 }
 function seedSampleHistory(){
@@ -1185,6 +1290,7 @@ $('#content').addEventListener('change', event => {
 $('#content').addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit') return;
+  if(button.id==='reminder-button'){openReminders();return;}
   const { mark, id:activityId, cell, openDay, edit, meetingStatus, meetingEdit } = button.dataset;
   const activity = monthActivities(monthOf(selected)).find(row => row.id === activityId);
   if(button.dataset.occurrenceEdit){editingOccurrence=button.dataset.occurrenceEdit;render();}
@@ -1357,7 +1463,7 @@ const helpTopics={
 foundation:`<h2>Understanding Leader Standard Work</h2><p>Leader Standard Work (LSW) is a Lean management practice that defines the recurring actions leaders perform to support people, sustain operational performance and continuously improve processes. It translates leadership expectations into intentional, repeatable routines rather than leaving important work to chance.</p><h3>Document your impact</h3><p>Activities track commitments, Work notes record effort and follow-up, and Major Wins &amp; Accomplishments capture meaningful outcomes. Record wins when they occur; they are optional and appear in a dedicated monthly PDF report.</p><h3>Why Leader Standard Work matters</h3><p>Leaders are often pulled toward immediate problems, meetings and competing demands. LSW creates a disciplined framework for balancing those demands with the proactive work that prevents problems, develops employees and supports organizational goals.</p><ul><li><b>Consistency:</b> Establish reliable leadership routines and clear expectations.</li><li><b>Accountability:</b> Make commitments and their outcomes visible.</li><li><b>People development:</b> Coach, listen, remove barriers and build problem-solving capability.</li><li><b>Operational excellence:</b> Review performance, identify abnormalities and follow through on corrective actions.</li><li><b>Continuous improvement:</b> Reflect on results and refine routines as needs change.</li></ul><h3>What does Leader Standard Work look like?</h3><table class="help-examples"><thead><tr><th>Frequency</th><th>Example leadership responsibilities</th></tr></thead><tbody><tr><td>Daily</td><td>Review safety and performance indicators, conduct a Gemba walk (observe work where it happens), coach employees and address barriers.</td></tr><tr><td>Weekly</td><td>Review action items, meet with team members, assess priorities and follow up on improvement efforts.</td></tr><tr><td>Biweekly</td><td>Conduct development conversations and review cross-functional commitments.</td></tr><tr><td>Monthly</td><td>Review strategic objectives, analyze performance trends and evaluate the effectiveness of leadership routines.</td></tr></tbody></table><h3>A continuous improvement cycle</h3><p><b>Plan → Do → Check → Act (PDCA)</b></p><p>Plan meaningful responsibilities; perform the work and document outcomes; review performance and missed commitments; then adjust routines and address root causes. Standard work is a baseline for improvement, not a rigid schedule that prevents leaders from responding to changing needs.</p><h3>More than a checklist</h3><p>LSW is not a record of every email, meeting or task. Focus recurring activities on work that delivers value and supports your role. Use the work log for additional responsibilities and outcomes. An honest Not Completed status creates an opportunity to understand barriers; completion alone does not prove effectiveness.</p><h3>Connecting LSW to effective leadership habits</h3><p>Covey’s principles complement Lean leadership by emphasizing personal effectiveness, relationships and intentional use of time.</p><h3>Stephen R. Covey — The 7 Habits of Highly Effective People</h3><ol><li><b>Be Proactive:</b> Own responsibilities rather than reacting.</li><li><b>Begin with the End in Mind:</b> Align work with desired outcomes.</li><li><b>Put First Things First:</b> Protect important work.</li><li><b>Think Win-Win:</b> Seek mutually beneficial outcomes.</li><li><b>Seek First to Understand, Then to Be Understood:</b> Listen and understand challenges.</li><li><b>Synergize:</b> Collaborate across teams.</li><li><b>Sharpen the Saw:</b> Invest in reflection, development and well-being.</li></ol><h3>The four quadrants of time management</h3><div class="help-matrix"><div style="background:#f8dddd"><b>I — Manage</b><br>Urgent and important<br>Crises, safety issues, critical deadlines.</div><div style="background:#e1f3e5"><b>II — Focus</b><br>Important, not urgent<br>Planning, prevention, development, improvement.</div><div style="background:#fff0d4"><b>III — Reduce</b><br>Urgent, not important<br>Low-value interruptions; delegate where appropriate.</div><div style="background:#e9ebef"><b>IV — Avoid</b><br>Neither urgent nor important<br>Unproductive distractions.</div></div><p>Protect Quadrant II time to reduce preventable Quadrant I emergencies. Record outcomes honestly and use the historical record to improve leadership routines.</p>`,
 start:`<h2>Getting Started</h2><ol><li>Explore View Sample without affecting your data.</li><li>In Setup &amp; backup, enter your name, role and organization.</li><li>Create recurring leadership responsibilities and choose scheduling rules.</li><li>Use Daily workspace to execute and document work.</li><li>Download regular backups; data is stored in this browser.</li></ol><p>Start with the Daily Workspace walkthrough to practice using the real controls.</p><button data-help="create">Create your first activity →</button>`,
 create:`<h2>Creating Your Leader Standard Work</h2><p>Start with an empty training workspace and learn each field of the actual Add activity form. Your personal data is protected.</p><button id="start-create-tour" class="primary">▶ Start guided setup</button><h3>Sections and recurrence</h3><p>Section organizes responsibilities; recurrence determines their schedule. Daily, weekly, biweekly/monthly and additional short-term activities serve different planning horizons.</p><h3>Nonworking days</h3><p>Eligible activities can move backward or forward to a working day, including across months and years. Short-term activities stay in their selected month.</p><h3>After setup</h3><p>See your saved activity in the Monthly Tracker and observe holiday rescheduling before moving to the populated Daily Workspace training.</p>`,
-daily:`<h2>Daily Workspace</h2><p>Plan, execute and document daily leadership responsibilities.</p><button id="start-tour" class="primary">▶ Start Interactive Walkthrough</button><p class="muted">Practice in a fresh, temporary sample workspace. Your personal data and existing sample session are restored on exit.</p><h3>1. Navigation</h3><p>Use previous/next, the date selector or Today to navigate.</p><h3>2. Activity statuses</h3><p><b>Plan:</b> scheduled; <b>C:</b> completed with no issues; <b>X:</b> not completed; <b>W:</b> withdrawn. Record the actual outcome.</p><h3>3. Unresolved activities</h3><p>Red identifies prior recurring activities still in Plan. Select the notification and a row to navigate to its date; assign a status. Green means none remain.</p><h3>4. Editing and rescheduling</h3><p>Use the pencil to change an occurrence time, restore standard time or move an eligible occurrence to a later working date without an existing occurrence. Remove Activity stops recurrence in the selected and future months, retaining recorded outcomes.</p><h3>5. Meetings and planned work</h3><p>In the separate Meetings and Planned Work panel, enter a title and optional times, select Include in Daily Activities if desired, then Add.</p><h3>6. Work notes</h3><p>Record work, decisions and follow-up actions. Notes autosave.</p><h3>Major Wins &amp; Accomplishments</h3><p>Document significant outcomes in the optional gold-bordered field. Wins autosave and appear on a dedicated monthly PDF page when present.</p><h3>7. Nonworking days</h3><p>Choose Holiday, Leave or Nonworking day. Eligible recurring activities move according to their configured rules.</p><h3>8. Daily routine</h3><p>Start by reviewing unresolved work and protecting Quadrant II time. Update statuses during the day. Finish by documenting outcomes and reviewing tomorrow.</p>`
+daily:`<h2>Daily Workspace</h2><p>Plan, execute and document daily leadership responsibilities.</p><button id="start-tour" class="primary">▶ Start Interactive Walkthrough</button><p class="muted">Practice in a fresh, temporary sample workspace. Your personal data and existing sample session are restored on exit.</p><h3>1. Navigation</h3><p>Use previous/next, the date selector or Today to navigate.</p><h3>2. Activity statuses</h3><p><b>Plan:</b> scheduled; <b>C:</b> completed with no issues; <b>X:</b> not completed; <b>W:</b> withdrawn. Record the actual outcome.</p><h3>3. Unresolved activities</h3><p>Red identifies prior recurring activities still in Plan. Select the notification and a row to navigate to its date; assign a status. Green means none remain.</p><h3>4. Editing and rescheduling</h3><p>Use the pencil to change an occurrence time, restore standard time or move an eligible occurrence to a later working date without an existing occurrence. Remove Activity stops recurrence in the selected and future months, retaining recorded outcomes.</p><h3>5. Meetings and planned work</h3><p>In the separate Meetings and Planned Work panel, enter a title and optional times, select Include in Daily Activities if desired, then Add.</p><h3>6. Work notes</h3><p>Record work, decisions and follow-up actions. Notes autosave.</p><h3>Major Wins &amp; Accomplishments</h3><p>Document significant outcomes in the optional gold-bordered field. Wins autosave and appear on a dedicated monthly PDF page when present.</p><h3>7. Daily Notes and next working day reminders</h3><p>Select Notes above the Work Log. The Today counter is yellow when reminders are due; the Next Day counter is green when reminders are scheduled for the next working day. Empty counters are gray.</p><ul><li><b>Next Day Notes:</b> Enter one reminder at a time and select Add. Edit or delete individual reminders as needed.</li><li><b>Notes for Today:</b> Review incoming reminders. Carry Over moves a note to the next working day; Delete opens an inline confirmation. Closing the window does not delete notes.</li><li>Unresolved notes automatically carry forward as actual working days pass. Holidays, Leave and Nonworking days are excluded from scheduling and age calculations. Changing the calendar can change the destination.</li><li>Original creation dates remain unchanged. Notes show working-day age and manual or automatic carryover information. Older notes appear first; age is neutral at 0–1 days, yellow at 2 and red at 3 or more.</li><li>The notes window opens automatically on the first visit to the current working day with incoming notes during the session. Use the Notes button to reopen it.</li><li>Notes autosave, are included in JSON backups, and do not affect activity statuses, Work Log, Wins or PDF reports.</li></ul><h3>8. Nonworking days</h3><p>Choose Holiday, Leave or Nonworking day. Eligible recurring activities move according to their configured rules.</p><h3>9. Daily routine</h3><p>Start by reviewing unresolved work and protecting Quadrant II time. Update statuses during the day. Finish by documenting outcomes and reviewing tomorrow.</p>`
 };
 function showHelp(topic='foundation'){document.querySelectorAll('.help-nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.help===topic)));$('#help-body').innerHTML=helpTopics[topic];$('#help-body').scrollTop=0;if(!$('#help-dialog').open)$('#help-dialog').showModal();}
 $('#help-button').onclick=()=>showHelp('foundation');
@@ -1375,6 +1481,9 @@ const tourSteps=[
 {title:'Document major wins and accomplishments',instruction:'Record a significant outcome in the gold-bordered Major Wins & Accomplishments field. Wins are optional, automatically save, and appear on a dedicated monthly PDF page.',target:()=>$('#wins'),setup:()=>{selectDate('2025-07-22','day');tour.wins=dayData(selected).wins||'';},done:()=>!!dayData('2025-07-22').wins?.trim()&&dayData('2025-07-22').wins!==tour.wins},
 {title:'Manage a nonworking day',instruction:'Change Friday July 25 to Leave. This future sample date has no recorded outcomes. The weekly performance summary moves to Thursday July 24. After selecting Leave, inspect July 24 in the Monthly Tracker.',target:()=>$('#day-kind'),setup:()=>{const d=writeDay('2025-07-25');d.kind='';d.marks={};selectDate('2025-07-25','day');},done:()=>dayData('2025-07-25').kind==='leave'},
 {title:'Remove a recurring activity',instruction:'Open the pencil beside Leadership floor walkthrough and select Remove activity. Confirm removal. Recorded historical outcomes remain; future recurrence stops.',target:()=>$('#occurrence-form')||document.querySelector('[data-occurrence-edit="sample-3"]'),setup:()=>{selectDate('2025-07-22','day');},done:()=>{const a=monthActivities('2025-07').find(r=>r.id==='sample-3');return !a||a.retired;}},
+{title:'Add a next working day note',instruction:'Open Notes above the Work Log. Yellow counts today’s reminders; green counts next working day reminders. Enter a separate reminder and select Add. Notes autosave.',target:()=>$('#reminder-dialog').open?($('#reminder-input').value.trim()?$('#reminder-form button'):$('#reminder-input')):$('#reminder-button'),setup:()=>{selectDate('2025-07-22','day');tour.reminderIds=(state.reminders||[]).map(n=>n.id);},done:()=>reminderLists('2025-07-22').outgoing.some(n=>!tour.reminderIds.includes(n.id))},
+{title:'Carry over an outstanding note',instruction:'Open Notes and review the original date and working-day age. Carry Over moves the selected reminder into Next Day Notes without duplicating it. Unresolved notes also carry forward automatically as working days pass.',target:()=>$('#reminder-dialog').open?document.querySelector('[data-reminder-carry="sample-note-old"]'):$('#reminder-button'),setup:()=>{const n=state.reminders.find(n=>n.id==='sample-note-old');if(n)n.anchor=n.created;selectDate('2025-07-22','day');},done:()=>state.reminders.some(n=>n.id==='sample-note-old'&&n.anchor==='2025-07-22')},
+{title:'Delete a reminder',instruction:'Open Notes and delete the staffing forecast reminder from Notes for Today. Confirm Delete Note inside the window. Delete removes only that reminder; Close leaves all notes intact.',target:()=>$('#reminder-dialog').open?($('#reminder-confirm-delete')||document.querySelector('[data-reminder-delete="sample-note-manual"]')):$('#reminder-button'),setup:()=>{if(!state.reminders.some(n=>n.id==='sample-note-manual'))state.reminders.push({id:'sample-note-manual',text:'Validate staffing forecast assumptions',created:'2025-07-18',anchor:'2025-07-21'});selectDate('2025-07-22','day');},done:()=>!state.reminders.some(n=>n.id==='sample-note-manual')},
 {title:'Walkthrough complete',instruction:'You have reached the end of the training. Exit to restore your original workspace. All training changes will be discarded.',target:()=>null,setup:()=>{},done:()=>true}
 ];
 
@@ -1407,7 +1516,7 @@ function startTour(mode='daily'){if(tour)return;$('#help-dialog').close();tour={
 function goTour(i){if(!tour)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());tour.step=i;tour.anchor=null;tour.reviewed=false;tour.optionIndex=0;tour.optionsFinished=false;activeTourSteps()[i].setup();const d=tour.mode==="create"?refs[i]:null;if(d)trainingField(d[1],d[2][0][0]);updateTour(true);}
 
 const createActions=['Click Add activity.','Review the example name, then select Next.','Select Start 08:00 and End 08:30.','Select Weekly activities.','Select Selected weekdays.','Select Friday only.','Select Move to previous working day.','Select Current month and all future months.','Click Save activity.','Review the Friday occurrences, then select Next.','Select Holiday for July 4.','Review July 3, then select Next.','Select Start Daily Training.'];
-const dailyActions=['Click the next-day arrow.','Click C beside Review operational performance.','Open the notification, select July 3 — Review safety and quality indicators, then choose C, X or W.','Open the pencil, set Start 08:30 and End 09:00, then click Save this occurrence.','Open the pencil, select July 23, 2025, then click Reschedule this occurrence.','Enter a meeting title, keep Include in Daily Activities checked, and click Add.','Enter or edit Work notes.','Enter or edit a significant accomplishment.','Select Leave for July 25; inspect July 24 in the Monthly Tracker.','Open the pencil, click Remove activity and confirm.','Select Finish to restore your workspace.'];
+const dailyActions=['Click the next-day arrow.','Click C beside Review operational performance.','Open the notification, select July 3 — Review safety and quality indicators, then choose C, X or W.','Open the pencil, set Start 08:30 and End 09:00, then click Save this occurrence.','Open the pencil, select July 23, 2025, then click Reschedule this occurrence.','Enter a meeting title, keep Include in Daily Activities checked, and click Add.','Enter or edit Work notes.','Enter or edit a significant accomplishment.','Select Leave for July 25; inspect July 24 in the Monthly Tracker.','Open the pencil, click Remove activity and confirm.','Open Notes, enter a new reminder and select Add.','Carry Over the corrective action reminder.','Delete the staffing forecast reminder and confirm.','Select Finish to restore your workspace.'];
 const refs={
 3:['Activity categories','activity-section',sectionHelp.map((v,i)=>[String(i),v])],
 4:['Recurrence options','activity-rule',Object.entries(recurrenceHelp).map(([k,v])=>[k,v+' Example: '+({weekly:'Every Friday.',alternate:'Coaching every other Tuesday.',firstWork:'Set monthly goals.',lastWork:'Monthly report.',nth:'Second calendar week review.',last:'Last Friday review.',manual:'Irregular project review.'}[k])])],
@@ -1431,6 +1540,10 @@ function tourExtras(target){
 function tourTask(t,done,last){
  const step=tour.step,create=tour.mode==='create',form=$('#occurrence-form'),next=$('#tour-next');
  let target=t.target(),action=(create?createActions:dailyActions)[step],instruction=typeof t.instruction==='function'?t.instruction():t.instruction,review=false;
+ if(!create&&step>=10&&step<=12&&!done){
+ const open=$('#reminder-dialog').open;
+ action=!open?'Click Notes.':step===10?($('#reminder-input').value.trim()?'Click Add.':'Enter a new reminder.'):step===11?'Click Carry Over beside Review corrective action progress.':$('#reminder-confirm-delete')?'Click Delete Note to confirm.':'Click Delete beside Validate staffing forecast assumptions.';
+ }
  const pick=(prefix,values)=>{for(const [i,label] of [[0,'Start'],[2,'End']]){const [hs,h]=values[i], [ms,m]=values[i+1], hour=$('#'+prefix+'-'+hs),minute=$('#'+prefix+'-'+ms);if(hour&&minute&&(hour.value!==h||minute.value!==m))return [hour.closest('label'),'Set '+label+' time to '+h+':'+m+'.'];}return null;};
  if(create){
  if(step===2&&!done){const p=pick('activity',[['sh','08'],['sm','00'],['eh','08'],['em','30']]);if(p)[target,action]=p;}
@@ -1463,6 +1576,7 @@ function positionTour(target){
  const host=modal||document.body;
  if(panel.parentElement!==host)host.append(panel);
  if(arrow.parentElement!==host)host.append(arrow);
+ panel.style.position='';panel.style.marginTop='';
  if(!ref.hidden&&form){const card=form.closest('.card');if(card&&ref.previousElementSibling!==card)card.after(ref);}
  else if(ref.parentElement!==document.body)document.body.append(ref);
  const width=Math.min(create?390:Math.max(260,Math.min(320,W*.16)),W-32);
