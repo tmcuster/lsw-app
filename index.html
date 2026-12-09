@@ -253,7 +253,29 @@ body.touring #tour-panel{position:fixed!important;margin:0!important;}body.touri
 .reminder-count.outgoing{background:#18743d;color:white}
 #reminder-dialog .reminder-delete{background:#a52222!important;color:white!important}
 #reminder-dialog .reminder-save{background:#18743d!important;color:white!important}
-</style><style>#reminder-dialog:has(#tour-panel){overflow:visible}#reminder-dialog #tour-panel{box-sizing:border-box;min-width:0;max-width:calc(100vw - 24px);z-index:10001}</style><style>#reminder-dialog #tour-arrow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10002}</style></head>
+</style><style>#reminder-dialog:has(#tour-panel){overflow:visible}#reminder-dialog #tour-panel{box-sizing:border-box;min-width:0;max-width:calc(100vw - 24px);z-index:10001}</style><style>#reminder-dialog #tour-arrow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10002}</style><style>
+.journal-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.journal-layout>*{min-width:0}
+.journal-preview-card{padding:1rem}
+.journal-paper{background:#fff;color:#202832;color-scheme:light;border:1px solid #d1d5db;border-radius:3px;padding:clamp(16px,2.5vw,40px);margin-top:.75rem;min-height:420px;overflow-wrap:anywhere}
+.journal-paper .journal-document-heading{display:block;background:#fff!important;color:#202832!important;border:0;text-align:center;padding:0;margin:0 0 1.3rem}
+.journal-paper h2{font-size:1.45rem;color:#202832;margin:0 0 .5rem}
+.journal-paper .journal-profile{color:#536170;line-height:1.5}
+.journal-paper .journal-date{border-top:1px solid #cbd5e1;padding-top:1rem;margin:1.2rem 0 .8rem;color:#202832;font-size:1.05rem}
+.journal-paper .journal-time{font-weight:700;color:#536170;margin-bottom:.25rem}
+.journal-paper .journal-paragraph{white-space:pre-wrap;line-height:1.55;margin:0 0 1.1rem;color:#202832}
+@media(max-width:900px){.journal-layout{grid-template-columns:1fr}}
+</style><style>
+@page journalPrint{size:letter portrait;margin:.65in;@bottom-center{content:"Page " counter(page);font:9pt Arial;color:#555}}
+@media print{
+body.journal-print #report{page:journalPrint;font:11pt/1.45 Arial,sans-serif;color:#202832;background:white;width:auto!important;height:auto!important;overflow:visible!important}
+body.journal-print #report .journal-print-heading{text-align:center;margin-bottom:18pt}
+body.journal-print #report .journal-print-heading h2{font-size:20pt;color:#202832;margin-bottom:6pt}
+body.journal-print #report .journal-print-date{font-size:13pt;border-top:1px solid #aaa;padding-top:10pt;margin:16pt 0 8pt;break-after:avoid;color:#202832}
+body.journal-print #report .journal-print-time{font-weight:bold;color:#536170;break-after:avoid}
+body.journal-print #report .journal-print-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:2pt 0 12pt;orphans:3;widows:3;color:#202832}
+}
+</style><style>#journal-export-dialog{width:570px;padding:1.35rem 1.5rem}#journal-export-dialog h3{font-size:1.3rem}.export-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.45rem 0 .85rem}.export-choice-grid button{min-height:44px;white-space:normal}.export-choice-grid button[aria-pressed="true"]{background:var(--accent)!important;border-color:var(--accent)!important;color:white!important;box-shadow:inset 0 0 0 1px currentColor}html:is([data-theme="dark"],[data-theme="halloween"]) .export-choice-grid button[aria-pressed="true"]{color:#14212b!important}</style><style>.lsw-export-checks{display:grid;gap:.5rem;margin:.7rem 0}.lsw-export-checks label{display:flex;align-items:flex-start;gap:.65rem;border:1px solid var(--line);border-radius:7px;padding:.65rem;cursor:pointer}.lsw-export-checks input{width:18px;height:18px;margin:.15rem 0 0;flex-shrink:0}.lsw-export-checks small{display:block;margin-top:.15rem}.lsw-export-checks label:has(input:checked){border-color:var(--accent)}@media print{#report>.log-report:first-child,#report>.wins-report:first-child{break-before:auto;page-break-before:auto}}</style><style>@media print{.report .log-report .log-grid tbody tr{height:1.13in}.report .log-report .log-month-title{background:#bee4f3;padding:5pt;margin:0 0 6pt}.report .log-report .report-meta{font-size:10pt;margin:4pt 0 8pt}}</style></head>
 <body>
 <div id="app">
 <header><div class="bar">
@@ -263,15 +285,18 @@ body.touring #tour-panel{position:fixed!important;margin:0!important;}body.touri
 <main>
 <div class="hero"><div><h2 id="view-title"></h2><p class="muted" id="view-caption"></p></div>
 <div id="unresolved-notice" hidden></div><div class="date-controls"><button type="button" id="prev" aria-label="Previous date">‹</button><input id="date-selection" aria-label="Date"><button type="button" id="next" aria-label="Next date">›</button><button type="button" id="today">Today</button></div></div>
-<nav class="nav" aria-label="Workspace"><button type="button" data-view="day">Daily workspace</button><button type="button" data-view="month">Monthly tracker</button><button type="button" data-view="settings">Setup &amp; backup</button></nav>
+<nav class="nav" aria-label="Workspace"><button type="button" data-view="day">Daily workspace</button><button type="button" data-view="month">Monthly tracker</button><button type="button" data-view="journal">Daily journal</button><button type="button" data-view="settings">Setup &amp; backup</button></nav>
 <section id="content"></section>
 </main>
 </div>
-<dialog id="help-dialog" aria-labelledby="help-title"><div class="actions" style="justify-content:space-between"><h2 id="help-title">Leader Standard Work Help Center</h2><button type="button" id="help-close">Close ×</button></div><div class="help-layout"><nav class="help-nav" aria-label="Help topics"><button data-help="foundation">Understanding Leader Standard Work</button><button data-help="start">Getting Started</button><button data-help="create">Creating Your Leader Standard Work</button><button data-help="daily">Daily Workspace</button></nav><article id="help-body" class="help-body"></article></div></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="actions" style="justify-content:space-between"><h2 id="help-title">Leader Standard Work Help Center</h2><button type="button" id="help-close">Close ×</button></div><div class="help-layout"><nav class="help-nav" aria-label="Help topics"><button data-help="foundation">Understanding Leader Standard Work</button><button data-help="start">Getting Started</button><button data-help="create">Creating Your Leader Standard Work</button><button data-help="daily">Daily Workspace</button><button data-help="journal">Daily Journal</button></nav><article id="help-body" class="help-body"></article></div></dialog>
 <aside id="tour-panel" hidden aria-label="Interactive walkthrough"><div class="actions"><strong id="tour-progress"></strong><button id="tour-exit" type="button">Exit walkthrough</button></div><h3 id="tour-title"></h3><p id="tour-instruction"></p><div id="tour-option" hidden></div><p id="tour-action"></p><p id="tour-feedback" role="status"></p><div class="actions"><button id="tour-back">Back</button><button id="tour-skip">Skip</button><button id="tour-next" class="primary">Next</button></div></aside>
 <aside id="tour-reference" hidden></aside><svg id="tour-arrow" hidden aria-hidden="true"><defs><marker id="tour-tip" markerWidth="24" markerHeight="24" refX="20" refY="12" viewBox="0 0 24 24" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L24 12 L0 24 Z" fill="#ff2020"/></marker></defs><line stroke="#ff2020" stroke-width="8" stroke-linecap="round" marker-end="url(#tour-tip)"/></svg>
 <dialog id="remove-activity-dialog" aria-labelledby="remove-activity-title"><h3 id="remove-activity-title">Remove Activity?</h3><p>Remove <strong id="remove-activity-name"></strong> from the selected month and all future months?</p><ul><li>Completed, withdrawn and not completed records will remain.</li><li>Blank or planned occurrences will be removed.</li><li>Future recurring occurrences will stop.</li></ul><p id="remove-activity-count" role="status"></p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button value="remove" style="background:#a52222!important;color:white!important">Remove activity</button></form></dialog>
 <dialog id="reminder-dialog" aria-labelledby="reminder-title"><div class="actions" style="justify-content:space-between"><h2 id="reminder-title">Daily Notes</h2><button type="button" id="reminder-close">Close ×</button></div><div id="reminder-body"></div></dialog>
+<dialog id="journal-export-dialog" aria-labelledby="journal-export-title"><h3 id="journal-export-title">Export PDF</h3><form id="journal-export-form"><p class="muted">What would you like to print?</p><div style="margin:.6rem 0"><label>Report</label><select id="export-report-type" hidden aria-hidden="true" tabindex="-1"><option value="lsw">Leader Standard Work</option><option value="journal">Leadership Journal</option></select><div class="export-choice-grid" role="group" aria-label="Report type"><button type="button" data-export-select="export-report-type" data-export-value="lsw" aria-pressed="false">Leader Standard Work</button><button type="button" data-export-select="export-report-type" data-export-value="journal" aria-pressed="false">Leadership Journal</button></div></div><div id="journal-export-options"><p class="muted">Select the reporting period.</p><label>Reporting period</label><select id="journal-export-period" hidden aria-hidden="true" tabindex="-1"><option value="day">Single Day</option><option value="week">Selected Week</option><option value="month">Selected Month</option><option value="range">Custom Date Range</option></select><div class="export-choice-grid" role="group" aria-label="Reporting period"><button type="button" data-export-select="journal-export-period" data-export-value="day" aria-pressed="false">Single Day</button><button type="button" data-export-select="journal-export-period" data-export-value="week" aria-pressed="false">Selected Week</button><button type="button" data-export-select="journal-export-period" data-export-value="month" aria-pressed="false">Selected Month</button><button type="button" data-export-select="journal-export-period" data-export-value="range" aria-pressed="false">Custom Date Range</button></div><p style="margin-top:.7rem"><label><span id="journal-export-start-label">Select Date</span> <input type="date" id="journal-export-start" min="1900-01-01" max="2199-12-31" required></label></p><p id="journal-export-end-row" hidden><label>End Date <input type="date" id="journal-export-end" min="1900-01-01" max="2199-12-31"></label></p><p id="journal-export-summary" class="muted" style="margin-top:.7rem;white-space:pre-line" role="status"></p><p class="muted">Journal entries may contain confidential information. Review before sharing.</p></div><div id="lsw-export-options"><p id="lsw-export-summary" style="font-weight:700;margin:.5rem 0"></p><p class="muted">Choose which sections to include in the selected month's report.</p><div class="lsw-export-checks"><label><input type="checkbox" id="export-lsw-tracker" checked><span><strong>Daily Workspace / Monthly Tracker</strong><small>Recurring activities and daily completion statuses.</small></span></label><label><input type="checkbox" id="export-lsw-log" checked><span><strong>Work Notes</strong><small>Meetings, planned work and work notes.</small></span></label><label><input type="checkbox" id="export-lsw-wins" checked><span><strong>Major Wins and Accomplishments</strong><small>Documented wins for the selected month.</small></span></label></div><p id="lsw-export-empty" class="muted" role="status"></p></div><div class="actions" style="justify-content:flex-end"><button type="button" id="journal-export-cancel">Cancel</button><button type="submit" style="background:#18743d!important;color:white!important">Execute</button></div></form></dialog>
+<dialog id="journal-delete-dialog" aria-labelledby="journal-delete-title" style="max-width:min(540px,90vw)"><h3 id="journal-delete-title">Delete Journal Entry</h3><p>Are you sure you want to delete this journal entry?</p><div style="border:1px solid var(--line);border-radius:8px;padding:.8rem;margin:.8rem 0"><strong id="journal-delete-date"></strong><p id="journal-delete-text" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto"></p></div><p>This action cannot be undone.</p><form method="dialog" class="actions" style="justify-content:flex-end"><button value="cancel" autofocus>Cancel</button><button value="delete" style="background:#a52222!important;color:white!important;border-color:#a52222!important">Delete Entry</button></form></dialog>
+<dialog id="journal-voice-dialog" aria-labelledby="journal-voice-title"><h3 id="journal-voice-title">🎙 Voice Dictation</h3><p>Speak naturally to convert your voice into editable journal text.</p><p>Your browser may display a separate microphone permission prompt. Select <strong>Allow</strong> to enable dictation, or <strong>Block</strong> if you prefer to type your entry.</p><div style="border:1px solid var(--line);border-radius:8px;padding:.8rem;margin:.8rem 0"><strong>Privacy Notice</strong><p>Your browser may use an external speech recognition service. Only dictate information permitted by your organization.</p></div><form method="dialog" class="actions" style="justify-content:flex-end"><button value="cancel" autofocus>Cancel</button><button value="start" style="background:#18743d!important;color:white!important;border-color:#18743d!important">Start Dictation</button></form></dialog>
 <dialog id="future-status-dialog" aria-labelledby="future-status-title"><h3 id="future-status-title">Future Date Confirmation</h3><p id="future-status-message"></p><p><strong id="future-status-date"></strong></p><p id="future-status-activity"></p><p>Are you sure you want to continue?</p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button value="continue" style="background:#18743d!important;color:white!important;border-color:#18743d!important">Yes, Continue</button></form></dialog>
 <dialog id="cell-dialog" aria-labelledby="cell-title"><h3 id="cell-title"></h3><p id="cell-date" class="muted"></p><div id="cell-actions" class="actions"></div><div class="actions"><button type="button" id="close-cell">Cancel</button></div></dialog>
 <div id="seasonal-particles" aria-hidden="true" hidden></div><div id="report" class="report"></div>
@@ -484,7 +509,7 @@ function validBackup(data) {
     Number.isInteger(activity.week) && activity.week >= 1 && activity.week <= 6 &&
     Array.isArray(activity.weekdays) && activity.weekdays.every(n => Number.isInteger(n) && n >= 0 && n <= 6) &&
     (activity.rule !== 'alternate' || validDay(activity.anchor));
-  return record(data) && (data.reminders===undefined || (Array.isArray(data.reminders) && data.reminders.every(n=>record(n)&&typeof n.id==="string"&&/^[a-z0-9-]+$/.test(n.id)&&typeof n.text==="string"&&n.text.trim().length>0&&typeof n.created==="string"&&validDay(n.created)&&typeof n.anchor==="string"&&validDay(n.anchor)&&n.anchor>=n.created)&&new Set(data.reminders.map(n=>n.id)).size===data.reminders.length)) && data.version === 1 && record(data.profile) &&
+  return record(data) && (data.journal===undefined||(Array.isArray(data.journal)&&data.journal.every(e=>record(e)&&typeof e.id==='string'&&/^[a-z0-9-]+$/.test(e.id)&&typeof e.date==='string'&&validDay(e.date)&&typeof e.text==='string'&&e.text.trim().length>0&&typeof e.created==='string'&&Number.isFinite(Date.parse(e.created)))&&new Set(data.journal.map(e=>e.id)).size===data.journal.length)) && (data.reminders===undefined || (Array.isArray(data.reminders) && data.reminders.every(n=>record(n)&&typeof n.id==="string"&&/^[a-z0-9-]+$/.test(n.id)&&typeof n.text==="string"&&n.text.trim().length>0&&typeof n.created==="string"&&validDay(n.created)&&typeof n.anchor==="string"&&validDay(n.anchor)&&n.anchor>=n.created)&&new Set(data.reminders.map(n=>n.id)).size===data.reminders.length)) && data.version === 1 && record(data.profile) &&
     valuesAreStrings(data.profile, ['owner','role','organization']) &&
     record(data.activityMonths) && Object.entries(data.activityMonths).every(([key, rows]) =>
       validKey(key) && Array.isArray(rows) && rows.every(validActivity) && new Set(rows.map(row => row.id)).size === rows.length) &&
@@ -1015,32 +1040,77 @@ async function removeRecurringActivity(activity,month){
   }
   return true;
 }
+let journalEdit=null, journalQuery='', journalFilterDate='', journalSpeech=null;
+function stopJournalSpeech(){if(journalSpeech){const s=journalSpeech;journalSpeech=null;try{s.abort()}catch{}}}
+function journalEntries(){return state.journal||[];}
+function renderJournal(){
+  const edit=journalEntries().find(e=>e.id===journalEdit&&e.date===selected);
+  $('#content').innerHTML='<div class="journal-layout"><div><div class="card" style="padding:1rem"><h3>Daily Journal</h3><form id="journal-form"><label for="journal-text"><strong>'+(edit?'Edit Journal Entry':'New Journal Entry')+'</strong></label><textarea id="journal-text" required rows="5" style="width:100%;margin:.5rem 0" placeholder="Document a conversation, observation, decision or thought...">'+esc(edit?.text||'')+'</textarea><div class="actions"><button type="button" id="journal-mic">🎙 Start Dictation</button><button type="button" id="journal-clear" style="background:#a52222!important;color:white!important;border-color:#a52222!important">Clear Entry</button><button type="submit" style="background:#18743d!important;color:white!important">Save Entry</button>'+(edit?'<button type="button" id="journal-cancel">Cancel</button>':'')+'</div><p class="muted" id="journal-speech-status" role="status">Optional dictation may send audio to your browser provider. Use only with organizational approval.</p></form></div><div class="card" style="padding:1rem;margin-top:.75rem"><div class="actions"><h3 id="journal-list-title">Journal Entries</h3><input id="journal-search" type="search" aria-label="Search all journal dates" placeholder="Search all dates..." value="'+esc(journalQuery)+'"><label>Filter by date <input type="date" id="journal-filter-date" min="1900-01-01" max="2199-12-31" value="'+esc(journalFilterDate)+'"></label><button type="button" id="journal-filter-clear">Clear Date</button></div><div id="journal-list"></div></div></div><section class="card journal-preview-card"><h3>Journal Preview</h3><p class="muted">Consolidated view of the displayed entries, in chronological order.</p><div class="journal-paper" id="journal-preview"></div></section></div>';
+  renderJournalList();
+}
+function renderJournalList(){
+  const q=journalQuery.trim().toLowerCase();
+  const entries=journalEntries().filter(e=>(journalFilterDate?e.date===journalFilterDate:q||e.date===selected)&&(!q||e.text.toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.created.localeCompare(a.created));
+  $('#journal-list-title').textContent=q||journalFilterDate?'Search Results':'Journal Entries';
+  $('#journal-list').innerHTML=entries.length?entries.map(e=>'<article style="border-top:1px solid var(--line);padding:.7rem 0"><div class="actions"><strong>'+esc((q||journalFilterDate?dayLabel(localDate(e.date))+' · ':'')+formatDate(new Date(e.created),{hour:'numeric',minute:'2-digit'}))+'</strong><button type="button" data-journal-edit="'+esc(e.id)+'">Edit</button><button type="button" data-journal-delete="'+esc(e.id)+'">Delete</button></div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:.4rem">'+esc(e.text)+'</div></article>').join(''):'<p class="muted">No journal entries found.</p>';
+  renderJournalPreview(entries);
+}
+function renderJournalPreview(entries){
+  const profile=state.profile;
+  const sorted=[...entries].sort((a,b)=>a.date.localeCompare(b.date)||Date.parse(a.created)-Date.parse(b.created));
+  let last='', body='';
+  for(const e of sorted){
+    if(e.date!==last){body+='<h3 class="journal-date">'+esc(dayLabel(localDate(e.date)))+'</h3>';last=e.date;}
+    body+='<div class="journal-time">'+esc(formatDate(new Date(e.created),{hour:'numeric',minute:'2-digit'}))+'</div><p class="journal-paragraph">'+esc(e.text)+'</p>';
+  }
+  $('#journal-preview').innerHTML='<div class="journal-document-heading"><h2>Leadership Journal</h2><div class="journal-profile">'+[profile.owner,profile.role,profile.organization].filter(Boolean).map(esc).join('<br>')+'</div></div>'+(body||'<h3 class="journal-date">'+esc(journalQuery.trim()&&!journalFilterDate?'Search results':dayLabel(localDate(journalFilterDate||selected)))+'</h3><p class="journal-paragraph">No journal entries found.</p>');
+}
+async function toggleJournalSpeech(){
+  if(journalSpeech){journalSpeech.stop();return;}
+  const field=$('#journal-text'), button=$('#journal-mic'), status=$('#journal-speech-status');
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech){status.textContent='Speech recognition is unavailable in this browser. You can still type your entry.';return;}
+  const dialog=$('#journal-voice-dialog');
+  if(dialog.open)return;
+  dialog.returnValue='cancel';
+  const approved=await new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='start'),{once:true});dialog.showModal();});
+  if(!approved||!field.isConnected||view!=='journal')return;
+  const s=new Speech();journalSpeech=s;s.lang='en-US';s.continuous=true;s.interimResults=true;
+  const base=field.value;let final='';
+  field.readOnly=true;
+  s.onresult=event=>{if(journalSpeech!==s)return;let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const t=event.results[i][0].transcript;if(event.results[i].isFinal)final+=' '+t;else interim+=' '+t;}field.value=[base,final.trim(),interim.trim()].filter(Boolean).join(' ');};
+  s.onerror=event=>{if(journalSpeech===s)status.textContent='Dictation unavailable: '+event.error+'. You can still type.';};
+  s.onend=()=>{if(journalSpeech!==s)return;journalSpeech=null;field.readOnly=false;field.value=[base,final.trim()].filter(Boolean).join(' ');button.textContent='🎙 Start Dictation';button.style.background='';button.style.color='';if(!status.textContent.startsWith('Dictation unavailable'))status.textContent='Dictation stopped. Review your text before saving.';};
+  try{s.start();button.textContent='■ Stop Dictation';button.style.setProperty('background','#a52222','important');button.style.color='white';status.textContent='Listening…';}catch{journalSpeech=null;field.readOnly=false;status.textContent='Unable to start dictation.';}
+}
 function render() {
+  stopJournalSpeech();
   $('#sample-toggle').textContent=personalWorkspace?'Return to My Data':'View Sample';
   $('#sample-toggle').setAttribute('aria-pressed',String(Boolean(personalWorkspace)));
   const month = monthOf(selected);
   const date = localDate(selected);
   $('#identity').textContent = [state.profile.owner, state.profile.role].filter(Boolean).join(' · ');
-  $('#view-title').textContent = view === 'day' ? dayLabel(date) : monthLabel(month);
-  $('#view-caption').textContent = view === 'day' ? (personalWorkspace ? (selected === '2025-07-22' ? 'Today — current day for this sample' : 'Daily workspace') : (selected === currentDate() ? 'Today' : 'Daily workspace')) :
+  $('#view-title').textContent = ['day','journal'].includes(view) ? dayLabel(date) : monthLabel(month);
+  $('#view-caption').textContent = view === 'journal' ? 'Daily journal — document what is worth remembering.' : view === 'day' ? (personalWorkspace ? (selected === '2025-07-22' ? 'Today — current day for this sample' : 'Daily workspace') : (selected === currentDate() ? 'Today' : 'Daily workspace')) :
     (view === 'month' ? 'Select a date to open its work log, or a cell to update an activity.' : 'Manage recurring activities, the PDF header, and your backup.');
-  $('#date-selection').type = view === 'day' ? 'date' : 'month';
-  $('#date-selection').min = view === 'day' ? '1900-01-01' : '1900-01';
-  $('#date-selection').max = view === 'day' ? '2199-12-31' : '2199-12';
-  $('#date-selection').value = view === 'day' ? selected : month;
-  $('#prev').setAttribute('aria-label', view === 'day' ? 'Previous day' : 'Previous month');
-  $('#next').setAttribute('aria-label', view === 'day' ? 'Next day' : 'Next month');
-  $('#prev').disabled = view === 'day' ? selected === '1900-01-01' : month === '1900-01';
-  $('#next').disabled = view === 'day' ? selected === '2199-12-31' : month === '2199-12';
+  $('#date-selection').type = ['day','journal'].includes(view) ? 'date' : 'month';
+  $('#date-selection').min = ['day','journal'].includes(view) ? '1900-01-01' : '1900-01';
+  $('#date-selection').max = ['day','journal'].includes(view) ? '2199-12-31' : '2199-12';
+  $('#date-selection').value = ['day','journal'].includes(view) ? selected : month;
+  $('#prev').setAttribute('aria-label', ['day','journal'].includes(view) ? 'Previous day' : 'Previous month');
+  $('#next').setAttribute('aria-label', ['day','journal'].includes(view) ? 'Next day' : 'Next month');
+  $('#prev').disabled = ['day','journal'].includes(view) ? selected === '1900-01-01' : month === '1900-01';
+  $('#next').disabled = ['day','journal'].includes(view) ? selected === '2199-12-31' : month === '2199-12';
   document.querySelectorAll('[data-view]').forEach(button =>
     button.setAttribute('aria-current', String(button.dataset.view === view)));
   refreshSaveLabel();
   renderUnresolved();
-  ({ day:renderDay, month:renderTracker, settings:renderSettings })[view]();
+  ({ day:renderDay, month:renderTracker, settings:renderSettings, journal:renderJournal })[view]();
   if(view==='day'&&!tour&&!personalWorkspace&&selected===currentDate()&&reminderLists(selected).today.length&&!reminderSeen.get(state)?.has(selected)&&!document.querySelector('dialog[open]'))openReminders();
 }
 
 function selectDate(key, mode = view) {
+  journalEdit=null; journalQuery=''; journalFilterDate='';
   selected = key;
   view = mode;
   editing = null;
@@ -1129,6 +1199,7 @@ function printDayContents(data) {
   ).join('') + '<div class="note">' + esc(data.notes) + '</div>';
 }
 
+function printWorkNotesHeader(){return '<h1>Leader Standard Work</h1><div class="report-banner"><span>LEADER STANDARD WORK</span><span>'+esc(state.profile.role)+'</span><em>'+esc(state.profile.organization)+'</em></div><div class="report-meta"><span><b>Owner</b> '+esc(state.profile.owner)+'</span><span><b>Month/Year</b> '+esc(monthLabel(monthOf(selected)))+'</span></div>';}
 function printLog(weeks) {
   const headers = weeks.map((_, i) => '<th scope="col">WEEK ' + (i + 1) + '</th>').join('');
   const rows = [1,2,3,4,5].map(weekday =>
@@ -1142,10 +1213,10 @@ function printLog(weeks) {
   ).join('');
   const weekends = weeks.flatMap(week => [week[0], week[6]]).filter(({ key, outside }) =>
     !outside && (dayData(key).notes.trim() || dayData(key).meetings.length));
-  return '<section class="log-report"><h2 class="log-month-title">' + esc(monthLabel(monthOf(selected))) + '</h2><table class="log-grid"><colgroup><col style="width:4%">' +
+  return '<section class="log-report">' + printWorkNotesHeader() + '<h2 class="log-month-title">Work Notes</h2><table class="log-grid"><colgroup><col style="width:4%">' +
     weeks.map(() => '<col>').join('') + '</colgroup><thead><tr><th></th>' + headers +
     '</tr></thead><tbody>' + rows + '</tbody></table></section>' +
-    (weekends.length ? '<section class="log-report"><h2>Weekend work log</h2><div class="log-grid">' +
+    (weekends.length ? '<section class="log-report">'+printWorkNotesHeader()+'<h2 class="log-month-title">Weekend Work Notes</h2><div class="log-grid">' +
       weekends.map(({date,key}) => '<h3>' + esc(dayLabel(date)) + '</h3>' + printDayContents(dayData(key))).join('') + '</div></section>' : '');
 }
 
@@ -1154,23 +1225,70 @@ function printWins(month,weeks) {
   if(!entries.length)return '';
   return '<section class="wins-report"><h1>Leader Standard Work</h1><div class="report-banner"><span>LEADER STANDARD WORK</span><span>'+esc(state.profile.role)+'</span><em>'+esc(state.profile.organization)+'</em></div><div class="report-meta"><span><b>Owner</b> '+esc(state.profile.owner)+'</span><span><b>Month/Year</b> '+esc(monthLabel(month))+'</span></div><h2>Major Wins &amp; Accomplishments</h2><table><colgroup><col style="width:23%"><col></colgroup><thead><tr><th>Date</th><th>Accomplishments</th></tr></thead><tbody>'+entries.map(({date,key})=>'<tr><td>'+esc(dayLabel(date))+'</td><td>'+esc(dayData(key).wins.trim())+'</td></tr>').join('')+'</tbody></table></section>';
 }
+let journalPrintRange=null, exportReportType=null;
+function validExportDay(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&v>="1900-01-01"&&v<="2199-12-31"&&dateKey(localDate(v))===v;}
+function journalExportRange(){
+  const mode=$('#journal-export-period').value,a=$('#journal-export-start').value,b=$('#journal-export-end').value;
+  if(!validExportDay(a))return null;
+  let start=a,end=a;
+  if(mode==='week'){const d=localDate(a);start=dateKey(shift(d,-((d.getDay()+6)%7)));end=dateKey(shift(localDate(start),6));}
+  if(mode==='month'){start=monthOf(a)+'-01';end=dateKey(shift(localDate(nextMonth(monthOf(a),1)+'-01'),-1));}
+  if(mode==='range'){if(!validExportDay(b)||b<a)return null;end=b;}
+  return {start,end};
+}
+function journalExportEntries(range){return journalEntries().filter(e=>e.date>=range.start&&e.date<=range.end).sort((a,b)=>a.date.localeCompare(b.date)||Date.parse(a.created)-Date.parse(b.created));}
+function journalRangeLabel(range){return dayLabel(localDate(range.start))+(range.start===range.end?'':' – '+dayLabel(localDate(range.end)));}
+function refreshJournalExport(){
+  document.querySelectorAll("[data-export-select]").forEach(b=>b.setAttribute("aria-pressed",String(document.getElementById(b.dataset.exportSelect).value===b.dataset.exportValue)));
+  const journal=$('#export-report-type').value==='journal';
+  $('#journal-export-options').hidden=!journal;
+  $('#lsw-export-options').hidden=journal;
+  $('#lsw-export-summary').textContent='Selected month: '+monthLabel(monthOf(selected));
+  const parts=lswExportParts(),hasWins=calendar(monthOf(selected)).flat().some(({outside,key})=>!outside&&dayData(key).wins?.trim());
+  $('#lsw-export-empty').textContent=!parts.tracker&&!parts.log&&!parts.wins?'Select at least one section.':parts.wins&&!hasWins?'No major wins are recorded for this month. That section will be omitted.':'';
+  const hasLsw=parts.tracker||parts.log||(parts.wins&&hasWins);
+  $('#journal-export-start').disabled=!journal;
+  const mode=$('#journal-export-period').value,custom=mode==='range',end=$('#journal-export-end');
+  $('#journal-export-start-label').textContent=mode==='week'?'Date within week':mode==='month'?'Date within month':custom?'Start Date':'Select Date';
+  $('#journal-export-end-row').hidden=!custom;end.required=journal&&custom;end.disabled=!journal||!custom;end.min=$('#journal-export-start').value||'1900-01-01';
+  const range=journalExportRange(),count=range?journalExportEntries(range).length:0;
+  $('#journal-export-summary').textContent=range?journalRangeLabel(range)+'\n'+count+' journal '+(count===1?'entry':'entries'):'Select a valid date range.';
+  $('#journal-export-form button[type="submit"]').disabled=journal?(!range||!count):!hasLsw;
+}
+function lswExportParts(){return {tracker:$('#export-lsw-tracker').checked,log:$('#export-lsw-log').checked,wins:$('#export-lsw-wins').checked};}
+function openJournalExport(){
+  ['tracker','log','wins'].forEach(k=>$('#export-lsw-'+k).checked=true);
+  $('#export-report-type').value=view==='journal'?'journal':'lsw';$('#journal-export-period').value='day';$('#journal-export-start').value=selected;$('#journal-export-end').value=selected;refreshJournalExport();$('#journal-export-dialog').showModal();
+}
+function prepareJournalReport(range){
+  const profile=state.profile;let last='',body='';
+  for(const e of journalExportEntries(range)){
+    if(e.date!==last){body+='<h3 class="journal-print-date">'+esc(dayLabel(localDate(e.date)))+'</h3>';last=e.date;}
+    body+='<div class="journal-print-time">'+esc(formatDate(new Date(e.created),{hour:'numeric',minute:'2-digit'}))+'</div><p class="journal-print-text">'+esc(e.text)+'</p>';
+  }
+  document.body.classList.add('journal-print');
+  $('#report').innerHTML='<div class="journal-print-heading"><h2>Leadership Journal</h2>'+[profile.owner,profile.role,profile.organization].filter(Boolean).map(esc).join('<br>')+'<p style="margin-top:8pt">'+esc(journalRangeLabel(range))+'</p></div>'+ (body||'<p>No journal entries found.</p>');
+}
 function prepareReport() {
+  if(exportReportType==='journal'||(!exportReportType&&view==='journal')){prepareJournalReport(journalPrintRange||{start:selected,end:selected});return;}
+  document.body.classList.remove('journal-print');
   const month = monthOf(selected);
   const weeks = calendar(month);
-  $('#report').innerHTML = printTracker(month, weeks) + printLog(weeks) + printWins(month,weeks);
+  const parts=exportReportType==='lsw'?lswExportParts():{tracker:true,log:true,wins:true};
+  $('#report').innerHTML = (parts.tracker?printTracker(month,weeks):'')+(parts.log?printLog(weeks):'')+(parts.wins?printWins(month,weeks):'');
 }
 
 $('#prev').addEventListener('click', () => navigate(-1));
 $('#next').addEventListener('click', () => navigate(1));
 function navigate(direction) {
-  selectDate(view === 'day' ? dateKey(shift(localDate(selected), direction)) : nextMonth(monthOf(selected), direction) + '-01');
+  selectDate(['day','journal'].includes(view) ? dateKey(shift(localDate(selected), direction)) : nextMonth(monthOf(selected), direction) + '-01');
 }
 $('#today').addEventListener('click', () => selectDate(currentDate(), 'day'));
 $('#date-selection').addEventListener('change', event => {
   if (event.target.value && event.target.validity.valid) {
-    selectDate(event.target.value + (view === 'day' ? '' : '-01'));
+    selectDate(event.target.value + (['day','journal'].includes(view) ? '' : '-01'));
   } else {
-    event.target.value = view === 'day' ? selected : monthOf(selected);
+    event.target.value = ['day','journal'].includes(view) ? selected : monthOf(selected);
   }
 });
 function createSampleWorkspace(){
@@ -1194,6 +1312,7 @@ function createSampleWorkspace(){
   for(const [date,kind] of [['04','holiday'],['07','leave'],['25','leave']]) sample.days['2025-07-'+date]={kind,notes:'',marks:{},meetings:[]};
   rows.push(make(14,'Quarterly Strategic Planning Workshop','14:00','15:00',3,[],'manual'));
   sample.days['2025-07-29']={kind:'',notes:'',marks:{'sample-14':'p'},meetings:[]};
+  sample.journal=[{id:'sample-journal-1',date:'2025-07-22',created:'2025-07-22T08:20:00',text:'Observed an opportunity to improve communication between departments.'},{id:'sample-journal-2',date:'2025-07-22',created:'2025-07-22T10:35:00',text:'Discussed approval process concerns. Revisit once additional information is available.'},{id:'sample-journal-3',date:'2025-07-21',created:'2025-07-21T14:00:00',text:'Leadership agreed to review the pilot feedback next week.'},{"id":"sample-journal-4","date":"2025-07-01","created":"2025-07-01T09:15:00","text":"During the morning walkthrough, several team leads raised concerns about inconsistent handoff instructions. Agreed to gather examples before proposing a change."},{"id":"sample-journal-5","date":"2025-07-03","created":"2025-07-03T14:10:00","text":"Holiday coverage discussion highlighted uncertainty about escalation contacts. The department leads agreed to clarify the contact list."},{"id":"sample-journal-6","date":"2025-07-09","created":"2025-07-09T11:20:00","text":"A supervisor noted that the proposed pilot may shift work to another team. Need to understand the downstream impact before expanding it."},{"id":"sample-journal-7","date":"2025-07-09","created":"2025-07-09T15:40:00","text":"Leadership agreed that pilot feedback should include frontline employees, not just process owners."},{"id":"sample-journal-8","date":"2025-07-11","created":"2025-07-11T10:05:00","text":"Discussion with department leads revealed different interpretations of the escalation criteria. Document the agreed definition at the next review."},{"id":"sample-journal-9","date":"2025-07-15","created":"2025-07-15T13:25:00","text":"An employee expressed interest in cross-functional development. Discussed potential shadowing opportunities with their supervisor."},{"id":"sample-journal-10","date":"2025-07-18","created":"2025-07-18T14:30:00","text":"The team raised concerns about maintaining the new reporting process during absences. Agreed to identify a backup owner."}];
   sample.reminders=[
     {id:'sample-note-old',text:'Review corrective action progress with department leads',created:'2025-07-17',anchor:'2025-07-17'},
     {id:'sample-note-manual',text:'Validate staffing forecast assumptions',created:'2025-07-18',anchor:'2025-07-21'},
@@ -1248,6 +1367,7 @@ function seedSampleHistory(){
   }
 }
 $('#sample-toggle').addEventListener('click',()=>{
+  journalEdit=null;journalQuery='';journalFilterDate='';
   if(personalWorkspace){
     ({state,selected,view,storageIssue}=personalWorkspace);
     personalWorkspace=null;
@@ -1262,14 +1382,20 @@ $('#sample-toggle').addEventListener('click',()=>{
   if($('#cell-dialog').open)$('#cell-dialog').close();
   render();
 });
-$('#pdf-button').addEventListener('click', () => {
-  prepareReport();
-  const previous = document.title;
-  document.title = 'Leader Standard Work - ' + monthLabel(monthOf(selected));
-  window.print();
-  document.title = previous;
+$('#pdf-button').addEventListener('click',openJournalExport);
+$('#journal-export-form').addEventListener('click',event=>{const b=event.target.closest('[data-export-select]');if(!b)return;document.getElementById(b.dataset.exportSelect).value=b.dataset.exportValue;refreshJournalExport();});
+$('#journal-export-form').addEventListener('input',refreshJournalExport);
+$('#journal-export-form').addEventListener('change',refreshJournalExport);
+$('#journal-export-cancel').onclick=()=>$('#journal-export-dialog').close();
+$('#journal-export-form').addEventListener('submit',event=>{
+  event.preventDefault();const journal=$('#export-report-type').value==='journal',range=journal?journalExportRange():null;
+  if($('#journal-export-form button[type="submit"]').disabled||journal&&(!range||!journalExportEntries(range).length))return;
+  $('#journal-export-dialog').close();journalPrintRange=range;exportReportType=journal?'journal':'lsw';
+  const previous=document.title;document.title=journal?'Leadership Journal - '+range.start+(range.start===range.end?'':' to '+range.end):'Leader Standard Work - '+monthLabel(monthOf(selected));
+  try{prepareReport();window.print();}finally{document.title=previous;journalPrintRange=null;exportReportType=null;document.body.classList.remove('journal-print');}
 });
 window.addEventListener('beforeprint', prepareReport);
+window.addEventListener('afterprint',()=>{document.body.classList.remove('journal-print');});
 $('#close-cell').addEventListener('click', () => $('#cell-dialog').close());
 $('#cell-actions').addEventListener('click', async event => {
   const status = event.target.dataset.dialogMark;
@@ -1285,12 +1411,14 @@ document.querySelector('.nav').addEventListener('click', event => {
   if (event.target.dataset.view) selectDate(selected, event.target.dataset.view);
 });
 $('#content').addEventListener('input', event => {
+  if(event.target.id==='journal-search'){journalQuery=event.target.value;renderJournalList();return;}
   if (event.target.id === 'notes' || event.target.id === 'wins') {
     writeDay(selected)[event.target.id] = event.target.value;
     persist();
   }
 });
 $('#content').addEventListener('change', event => {
+  if(event.target.id==='journal-filter-date'){journalFilterDate=event.target.value;renderJournalList();return;}
   const timeGroup=event.target.closest('[data-time-prefix]');if(timeGroup)syncTimes(timeGroup.dataset.timePrefix);
   switch (event.target.id) {
     case 'day-kind':
@@ -1306,6 +1434,12 @@ $('#content').addEventListener('change', event => {
 $('#content').addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit') return;
+  if(button.id==='journal-mic'){toggleJournalSpeech();return;}
+  if(button.id==='journal-clear'){stopJournalSpeech();const field=$('#journal-text');field.readOnly=false;field.value='';const mic=$('#journal-mic');mic.textContent='🎙 Start Dictation';mic.style.removeProperty('background');mic.style.removeProperty('color');$('#journal-speech-status').textContent='Entry cleared. Saved entries are unchanged.';field.focus();return;}
+  if(button.id==='journal-filter-clear'){journalFilterDate='';$('#journal-filter-date').value='';renderJournalList();return;}
+  if(button.id==='journal-cancel'){journalEdit=null;render();return;}
+  if(button.dataset.journalEdit){const e=journalEntries().find(x=>x.id===button.dataset.journalEdit);if(e){selected=e.date;journalEdit=e.id;journalQuery='';journalFilterDate='';render();$('#journal-text').focus();}return;}
+  if(button.dataset.journalDelete){const entry=journalEntries().find(e=>e.id===button.dataset.journalDelete);if(!entry)return;const dialog=$('#journal-delete-dialog');if(dialog.open)return;const workspace=state;$('#journal-delete-date').textContent=dayLabel(localDate(entry.date))+' · '+formatDate(new Date(entry.created),{hour:'numeric',minute:'2-digit'});$('#journal-delete-text').textContent=entry.text;dialog.returnValue='cancel';dialog.addEventListener('close',()=>{if(dialog.returnValue!=='delete'||state!==workspace)return;state.journal=journalEntries().filter(e=>e.id!==entry.id);journalEdit=null;persist();render();},{once:true});dialog.showModal();return;}
   if(button.id==='reminder-button'){openReminders();return;}
   const { mark, id:activityId, cell, openDay, edit, meetingStatus, meetingEdit } = button.dataset;
   const activity = monthActivities(monthOf(selected)).find(row => row.id === activityId);
@@ -1385,6 +1519,13 @@ $('#content').addEventListener('click', async event => {
 
 $('#content').addEventListener('submit', event => {
   event.preventDefault();
+  if(event.target.id==='journal-form'){
+    if(journalSpeech){$('#journal-speech-status').textContent='Stop dictation before saving.';return;}
+    const value=$('#journal-text').value.trim();if(!value)return;
+    const e=journalEntries().find(x=>x.id===journalEdit&&x.date===selected);
+    if(e)e.text=value;else (state.journal||=[]).push({id:crypto.randomUUID(),date:selected,created:new Date().toISOString(),text:value});
+    journalEdit=null;persist();render();return;
+  }
   if(event.target.id==='occurrence-form'){
     const v=readTimes('occ');if(!validSchedule(v)){ $('#occ-error').textContent='End time must be later than start time.';return;}
     if(event.submitter?.value==='reschedule'){
@@ -1495,12 +1636,13 @@ const helpTopics={
 foundation:`<h2>Understanding Leader Standard Work</h2><p>Leader Standard Work (LSW) is a Lean management practice that defines the recurring actions leaders perform to support people, sustain operational performance and continuously improve processes. It translates leadership expectations into intentional, repeatable routines rather than leaving important work to chance.</p><h3>Document your impact</h3><p>Activities track commitments, Work notes record effort and follow-up, and Major Wins &amp; Accomplishments capture meaningful outcomes. Record wins when they occur; they are optional and appear in a dedicated monthly PDF report.</p><h3>Why Leader Standard Work matters</h3><p>Leaders are often pulled toward immediate problems, meetings and competing demands. LSW creates a disciplined framework for balancing those demands with the proactive work that prevents problems, develops employees and supports organizational goals.</p><ul><li><b>Consistency:</b> Establish reliable leadership routines and clear expectations.</li><li><b>Accountability:</b> Make commitments and their outcomes visible.</li><li><b>People development:</b> Coach, listen, remove barriers and build problem-solving capability.</li><li><b>Operational excellence:</b> Review performance, identify abnormalities and follow through on corrective actions.</li><li><b>Continuous improvement:</b> Reflect on results and refine routines as needs change.</li></ul><h3>What does Leader Standard Work look like?</h3><table class="help-examples"><thead><tr><th>Frequency</th><th>Example leadership responsibilities</th></tr></thead><tbody><tr><td>Daily</td><td>Review safety and performance indicators, conduct a Gemba walk (observe work where it happens), coach employees and address barriers.</td></tr><tr><td>Weekly</td><td>Review action items, meet with team members, assess priorities and follow up on improvement efforts.</td></tr><tr><td>Biweekly</td><td>Conduct development conversations and review cross-functional commitments.</td></tr><tr><td>Monthly</td><td>Review strategic objectives, analyze performance trends and evaluate the effectiveness of leadership routines.</td></tr></tbody></table><h3>A continuous improvement cycle</h3><p><b>Plan → Do → Check → Act (PDCA)</b></p><p>Plan meaningful responsibilities; perform the work and document outcomes; review performance and missed commitments; then adjust routines and address root causes. Standard work is a baseline for improvement, not a rigid schedule that prevents leaders from responding to changing needs.</p><h3>More than a checklist</h3><p>LSW is not a record of every email, meeting or task. Focus recurring activities on work that delivers value and supports your role. Use the work log for additional responsibilities and outcomes. An honest Not Completed status creates an opportunity to understand barriers; completion alone does not prove effectiveness.</p><h3>Connecting LSW to effective leadership habits</h3><p>Covey’s principles complement Lean leadership by emphasizing personal effectiveness, relationships and intentional use of time.</p><h3>Stephen R. Covey — The 7 Habits of Highly Effective People</h3><ol><li><b>Be Proactive:</b> Own responsibilities rather than reacting.</li><li><b>Begin with the End in Mind:</b> Align work with desired outcomes.</li><li><b>Put First Things First:</b> Protect important work.</li><li><b>Think Win-Win:</b> Seek mutually beneficial outcomes.</li><li><b>Seek First to Understand, Then to Be Understood:</b> Listen and understand challenges.</li><li><b>Synergize:</b> Collaborate across teams.</li><li><b>Sharpen the Saw:</b> Invest in reflection, development and well-being.</li></ol><h3>The four quadrants of time management</h3><div class="help-matrix"><div style="background:#f8dddd"><b>I — Manage</b><br>Urgent and important<br>Crises, safety issues, critical deadlines.</div><div style="background:#e1f3e5"><b>II — Focus</b><br>Important, not urgent<br>Planning, prevention, development, improvement.</div><div style="background:#fff0d4"><b>III — Reduce</b><br>Urgent, not important<br>Low-value interruptions; delegate where appropriate.</div><div style="background:#e9ebef"><b>IV — Avoid</b><br>Neither urgent nor important<br>Unproductive distractions.</div></div><p>Protect Quadrant II time to reduce preventable Quadrant I emergencies. Record outcomes honestly and use the historical record to improve leadership routines.</p>`,
 start:`<h2>Getting Started</h2><ol><li>Explore View Sample without affecting your data.</li><li>In Setup &amp; backup, enter your name, role and organization.</li><li>Create recurring leadership responsibilities and choose scheduling rules.</li><li>Use Daily workspace to execute and document work.</li><li>Download regular backups; data is stored in this browser.</li></ol><p>Start with the Daily Workspace walkthrough to practice using the real controls.</p><button data-help="create">Create your first activity →</button>`,
 create:`<h2>Creating Your Leader Standard Work</h2><p>Start with an empty training workspace and learn each field of the actual Add activity form. Your personal data is protected.</p><button id="start-create-tour" class="primary">▶ Start guided setup</button><h3>Sections and recurrence</h3><p>Section organizes responsibilities; recurrence determines their schedule. Daily, weekly, biweekly/monthly and additional short-term activities serve different planning horizons.</p><h3>Nonworking days</h3><p>Eligible activities can move backward or forward to a working day, including across months and years. Short-term activities stay in their selected month.</p><h3>After setup</h3><p>See your saved activity in the Monthly Tracker and observe holiday rescheduling before moving to the populated Daily Workspace training.</p>`,
+journal:`<h2>Daily Journal</h2><p>Document conversations, observations, decisions and thoughts worth remembering, rather than work performed or activity outcomes.</p><button id="start-journal-tour" class="primary">▶ Start Interactive Walkthrough</button><p class="muted">Practice with temporary sample data. Your original workspace is restored on exit.</p><h3>Entries and preview</h3><p>Select a date, type an entry and select Save Entry. Clear Entry clears only the draft. The left panel manages entries; the right panel displays matching entries in chronological order with your profile header.</p><h3>Voice dictation</h3><p>Select Start Dictation, review the privacy notice and allow microphone access if prompted and permitted by your organization. Your browser may send audio to an external recognition service. Stop dictation and review the text before saving. Typing is always available.</p><h3>Manage and find entries</h3><p>Edit updates an existing entry. Delete requires confirmation and cannot be undone. Search all dates by keyword, filter by calendar date, or combine both. Clear Date removes only the date filter. With neither filter, the selected day is shown.</p><h3>Storage and reporting</h3><p>Journal entries are included in JSON backups and excluded from existing PDF reports. From Daily Journal, select Export PDF and choose a single day, week (Monday–Sunday), month or custom date range. The journal prints separately in chronological order; empty dates are omitted. Review the print preview and select Save as PDF.</p>`,
 daily:`<h2>Daily Workspace</h2><p>Plan, execute and document daily leadership responsibilities.</p><button id="start-tour" class="primary">▶ Start Interactive Walkthrough</button><p class="muted">Practice in a fresh, temporary sample workspace. Your personal data and existing sample session are restored on exit.</p><h3>1. Navigation</h3><p>Use previous/next, the date selector or Today to navigate.</p><h3>2. Activity statuses</h3><p><b>Plan:</b> scheduled; <b>C:</b> completed with no issues; <b>X:</b> not completed; <b>W:</b> withdrawn. Record the actual outcome. Selecting C or X for a future date requires confirmation; Plan and W do not. Cancel leaves the status unchanged.</p><h3>3. Unresolved activities</h3><p>Red identifies prior recurring activities still in Plan. Select the notification and a row to navigate to its date; assign a status. Green means none remain.</p><h3>4. Editing and rescheduling</h3><p>Use the pencil to change an occurrence time, restore standard time or move an eligible occurrence to a later working date without an existing occurrence. Remove Activity stops recurrence in the selected and future months, retaining recorded outcomes.</p><h3>5. Meetings and planned work</h3><p>In the separate Meetings and Planned Work panel, enter a title and optional times, select Include in Daily Activities if desired, then Add. To reschedule a meeting or planned work entry, select its pencil (or Edit), change the Date and times as needed, then Save. The entry moves to the selected date without leaving a withdrawn entry on the original day. Daily Activities displays Rescheduled from with the original date, even after repeated moves. Returning to the original date clears the label; time-only edits do not change it.</p><h3>6. Work notes</h3><p>Record work, decisions and follow-up actions. Notes autosave.</p><h3>Major Wins &amp; Accomplishments</h3><p>Document significant outcomes in the optional gold-bordered field. Wins autosave and appear on a dedicated monthly PDF page when present.</p><h3>7. Daily Notes and next working day reminders</h3><p>Select Notes above the Work Log. The Today counter is yellow when reminders are due; the Next Day counter is green when reminders are scheduled for the next working day. Empty counters are gray.</p><ul><li><b>Next Day Notes:</b> Enter one reminder at a time and select Add. Edit or delete individual reminders as needed.</li><li><b>Notes for Today:</b> Review incoming reminders. Carry Over moves a note to the next working day; Delete opens an inline confirmation. Closing the window does not delete notes.</li><li>Unresolved notes automatically carry forward as actual working days pass. Holidays, Leave and Nonworking days are excluded from scheduling and age calculations. Changing the calendar can change the destination.</li><li>Original creation dates remain unchanged. Notes show working-day age and manual or automatic carryover information. Older notes appear first; age is neutral at 0–1 days, yellow at 2 and red at 3 or more.</li><li>The notes window opens automatically on the first visit to the current working day with incoming notes during the session. Use the Notes button to reopen it.</li><li>Notes autosave, are included in JSON backups, and do not affect activity statuses, Work Log, Wins or PDF reports.</li></ul><h3>8. Nonworking days</h3><p>Choose Holiday, Leave or Nonworking day. Eligible recurring activities move according to their configured rules.</p><h3>9. Daily routine</h3><p>Start by reviewing unresolved work and protecting Quadrant II time. Update statuses during the day. Finish by documenting outcomes and reviewing tomorrow.</p>`
 };
 function showHelp(topic='foundation'){document.querySelectorAll('.help-nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.help===topic)));$('#help-body').innerHTML=helpTopics[topic];$('#help-body').scrollTop=0;if(!$('#help-dialog').open)$('#help-dialog').showModal();}
 $('#help-button').onclick=()=>showHelp('foundation');
 $('#help-close').onclick=()=>$('#help-dialog').close();
-$('#help-dialog').addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(b)showHelp(b.dataset.help);if(e.target.id==='start-tour')startTour();if(e.target.id==='start-create-tour')startTour('create');});
+$('#help-dialog').addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(b)showHelp(b.dataset.help);if(e.target.id==='start-tour')startTour();if(e.target.id==='start-create-tour')startTour('create');if(e.target.id==='start-journal-tour')startTour('journal');});
 let tour=null;
 const tourSteps=[
 {title:'Navigate your day',instruction:'Click the next-day arrow to move from July 22 to July 23.',target:()=>$('#next'),setup:()=>selectDate('2025-07-22','day'),done:()=>selected==='2025-07-23'},
@@ -1541,10 +1683,26 @@ const createSteps=[
 {title:'Observe automatic rescheduling',instruction:'The Monthly Tracker now shows the July 4 occurrence on Thursday July 3. Other Fridays remain scheduled normally. This is why the nonworking-day rule matters.',target:()=>$('#content'),setup:()=>selectDate('2025-07-03','month'),done:()=>true},
 {title:'Ready for Daily Workspace training',instruction:'You have learned how to establish a recurring responsibility. Next loads a fresh populated sample for Daily Workspace training. Finish or Exit restores your original workspace.',target:()=>null,setup:()=>{},done:()=>true}
 ];
-function activeTourSteps(){return tour.mode==='create'?createSteps:tourSteps;}
+const journalTrainingDate='2025-07-22';
+function journalTrainingDay(){selectDate(journalTrainingDate,'journal');}
+const journalSteps=[
+{title:'Open Daily Journal',instruction:'Select Daily Journal to document observations, conversations and decisions rather than work performed.',target:()=>document.querySelector('[data-view="journal"]'),setup:()=>selectDate(journalTrainingDate,'day'),done:()=>view==='journal'},
+{title:'Review the two panels',instruction:'The left panel manages entries. The right panel is a consolidated chronological document preview. Review both panels, then select Next.',target:()=>$('.journal-preview-card'),setup:journalTrainingDay,done:()=>true},
+{title:'Enter a journal note',instruction:'Type a non-sensitive sample observation in New Journal Entry.',target:()=>$('#journal-text'),setup:journalTrainingDay,done:()=>!!$('#journal-text')?.value.trim()},
+{title:'Optional voice dictation',instruction:'Start Dictation opens a privacy notice. Your browser may also request microphone permission. Allow only if permitted by your organization. Stop and review the text before saving. You may simply review this option and select Next without using the microphone.',target:()=>$('#journal-mic'),setup:()=>{},done:()=>!journalSpeech&&!$('#journal-voice-dialog').open},
+{title:'Clear the draft',instruction:'Select Clear Entry to empty the draft without deleting saved entries.',target:()=>$('#journal-clear'),setup:()=>{if(!$('#journal-text'))journalTrainingDay();$('#journal-text').value='Temporary practice note';},done:()=>$('#journal-text')?.value===''},
+{title:'Save a journal entry',instruction:'Type a new observation and select Save Entry. Notice the new entry in both panels.',target:()=>$('#journal-text')?.value.trim()?$('#journal-form button[type="submit"]'):$('#journal-text'),setup:()=>{journalTrainingDay();tour.journalIds=journalEntries().map(e=>e.id);},done:()=>journalEntries().some(e=>!tour.journalIds.includes(e.id))},
+{title:'Edit an entry',instruction:'Select Edit beside the 10:35 AM sample entry, change its text and select Save Entry.',target:()=>journalEdit==='sample-journal-2'?($('#journal-text')?.value!==tour.journalOriginal?$('#journal-form button[type="submit"]'):$('#journal-text')):document.querySelector('[data-journal-edit="sample-journal-2"]'),setup:()=>{journalTrainingDay();tour.journalOriginal=journalEntries().find(e=>e.id==='sample-journal-2')?.text;},done:()=>journalEntries().some(e=>e.id==='sample-journal-2'&&e.text!==tour.journalOriginal)},
+{title:'Delete an entry',instruction:'Delete the 8:20 AM sample entry. Review its date, time and text, then confirm Delete Entry.',target:()=>$('#journal-delete-dialog').open?$('#journal-delete-dialog button[value="delete"]'):document.querySelector('[data-journal-delete="sample-journal-1"]'),setup:journalTrainingDay,done:()=>!journalEntries().some(e=>e.id==='sample-journal-1')},
+{title:'Search across dates',instruction:'Type "pilot" in the Search all dates field. Matching entries appear in both panels.',target:()=>$('#journal-search'),setup:journalTrainingDay,done:()=>journalQuery.trim().toLowerCase()==='pilot'},
+{title:'Filter by calendar date',instruction:'Open the calendar in Filter by date. It starts on July 22, 2025. Select July 9, 2025.',target:()=>journalQuery?$('#journal-search'):$('#journal-filter-date'),setup:()=>{journalTrainingDay();journalFilterDate='2025-07-22';render();},done:()=>!journalQuery.trim()&&journalFilterDate==='2025-07-09'},
+{title:'Clear the date filter',instruction:'Select Clear Date to return to the selected day.',target:()=>$('#journal-filter-clear'),setup:()=>{journalFilterDate='2025-07-09';render();},done:()=>!journalFilterDate},
+{title:'Journal training complete',instruction:'Select Finish to restore your original workspace. All practice changes are discarded.',target:()=>null,setup:()=>{},done:()=>true}
+];
+function activeTourSteps(){return tour.mode==='create'?createSteps:tour.mode==='journal'?journalSteps:tourSteps;}
 function advanceTour(){if(!tour)return;const list=activeTourSteps();if(tour.step===list.length-1){if(tour.mode==='create'){tour.mode='daily';state=createSampleWorkspace();selected='2025-07-22';view='day';seedSampleHistory();goTour(0);}else exitTour();}else goTour(tour.step+1);}
 
-function startTour(mode='daily'){if(tour)return;$('#help-dialog').close();tour={original:{state,selected,view,storageIssue,personalWorkspace,editing,editingMeeting,editingOccurrence,activeCell},step:0,mode};personalWorkspace={state,selected,view,storageIssue};state=createSampleWorkspace();storageIssue='';selected='2025-07-22';view='day';if(mode==='create'){state={version:1,profile:{owner:'',role:'',organization:''},activityMonths:{'2025-07':[]},days:{},updated:{}};view='settings';}else seedSampleHistory();$('#tour-panel').hidden=false;document.body.classList.add('touring');$('#sample-toggle').disabled=true;$('#help-button').disabled=true;goTour(0);}
+function startTour(mode='daily'){if(tour)return;stopJournalSpeech();$('#help-dialog').close();tour={original:{state,selected,view,storageIssue,personalWorkspace,editing,editingMeeting,editingOccurrence,activeCell,journalEdit,journalQuery,journalFilterDate},step:0,mode};personalWorkspace={state,selected,view,storageIssue};journalEdit=null;journalQuery='';journalFilterDate='';state=createSampleWorkspace();storageIssue='';selected='2025-07-22';view='day';if(mode==='create'){state={version:1,profile:{owner:'',role:'',organization:''},activityMonths:{'2025-07':[]},days:{},updated:{}};view='settings';}else seedSampleHistory();$('#tour-panel').hidden=false;document.body.classList.add('touring');$('#sample-toggle').disabled=true;$('#help-button').disabled=true;goTour(0);}
 function goTour(i){if(!tour)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());tour.step=i;tour.anchor=null;tour.reviewed=false;tour.optionIndex=0;tour.optionsFinished=false;activeTourSteps()[i].setup();const d=tour.mode==="create"?refs[i]:null;if(d)trainingField(d[1],d[2][0][0]);updateTour(true);}
 
 const createActions=['Click Add activity.','Review the example name, then select Next.','Select Start 08:00 and End 08:30.','Select Weekly activities.','Select Selected weekdays.','Select Friday only.','Select Move to previous working day.','Select Current month and all future months.','Click Save activity.','Review the Friday occurrences, then select Next.','Select Holiday for July 4.','Review July 3, then select Next.','Select Start Daily Training.'];
@@ -1572,6 +1730,7 @@ function tourExtras(target){
 function tourTask(t,done,last){
  const step=tour.step,create=tour.mode==='create',form=$('#occurrence-form'),next=$('#tour-next');
  let target=t.target(),action=(create?createActions:dailyActions)[step],instruction=typeof t.instruction==='function'?t.instruction():t.instruction,review=false;
+ if(tour.mode==='journal'){return {target:done&&![1,3].includes(step)?next:target,action:done?(last?'Select Finish.':'Select Next.'):'Complete the highlighted action.',instruction,review:false};}
  if(!create&&step>=10&&step<=12&&!done){
  const open=$('#reminder-dialog').open;
  action=!open?'Click Notes.':step===10?($('#reminder-input').value.trim()?'Click Add.':'Enter a new reminder.'):step===11?'Click Carry Over beside Review corrective action progress.':$('#reminder-confirm-delete')?'Click Delete Note to confirm.':'Click Delete beside Validate staffing forecast assumptions.';
@@ -1628,9 +1787,9 @@ function positionTour(target){
  let x=setupForm?cr.left+cr.width*.55:cr.right+20;
  let y=Math.min(300,Math.max(24,H-500));
  if(!create&&step===5)y=Math.max(24,H-420);
- if(!create&&[2,3,4,9].includes(step)){x=Math.min(x,W-width-margin);y=Math.min(240,Math.max(24,H-500));}
+ if(tour.mode==='daily'&&[2,3,4,9].includes(step)){x=Math.min(x,W-width-margin);y=Math.min(240,Math.max(24,H-500));}
  if(centered){x=(W-width)/2;y=finalStep?Math.min(H*.48,H-350):Math.min(H*.55,H-350);}
- if(!create){const grid=content.querySelector('.daily-grid');const spacing=grid?parseFloat(getComputedStyle(grid).columnGap)||16:16;x=W>1050?cr.right+spacing:W-width-margin;y=Math.max(margin,grid?.getBoundingClientRect().top||140);if(step===5)y=Math.max(y,content.querySelector('#meeting-form')?.getBoundingClientRect().top-70||y);if(finalStep)y=Math.max(margin,Math.min(H*.35,H-panel.offsetHeight-margin));}
+ if(!create){const grid=content.querySelector('.daily-grid');const spacing=grid?parseFloat(getComputedStyle(grid).columnGap)||16:16;x=W>1050?cr.right+spacing:W-width-margin;y=Math.max(margin,grid?.getBoundingClientRect().top||140);if(tour.mode==='daily'&&step===5)y=Math.max(y,content.querySelector('#meeting-form')?.getBoundingClientRect().top-70||y);if(finalStep)y=Math.max(margin,Math.min(H*.35,H-panel.offsetHeight-margin));}
  tour.anchor={key,x:Math.max(margin,Math.min(x,W-width-margin)),y:Math.max(margin,y)};
  }
  const a=tour.anchor;
@@ -1638,8 +1797,8 @@ function positionTour(target){
  Object.assign(panel.style,{left:a.x+'px',top:Math.max(margin,Math.min(a.y,H-panel.offsetHeight-margin))+'px',right:'auto',bottom:'auto'});
  const targets=[];
  if(target)targets.push(target);
- if(!create&&step===3&&!tour.reviewed&&$('#tour-callouts'))$('#tour-callouts').classList.add('tour-highlight');
- if(!create&&step===2&&selected==='2025-07-03'&&target!==$('#tour-next')){for(const mark of ['c','x','w']){const el=document.querySelector('[data-id="sample-2"][data-mark="'+mark+'"]');if(el){el.classList.add('tour-highlight');if(!targets.includes(el))targets.push(el);}}}
+ if(tour.mode==='daily'&&step===3&&!tour.reviewed&&$('#tour-callouts'))$('#tour-callouts').classList.add('tour-highlight');
+ if(tour.mode==='daily'&&step===2&&selected==='2025-07-03'&&target!==$('#tour-next')){for(const mark of ['c','x','w']){const el=document.querySelector('[data-id="sample-2"][data-mark="'+mark+'"]');if(el){el.classList.add('tour-highlight');if(!targets.includes(el))targets.push(el);}}}
  if(monthReview){const row=monthActivities('2025-07').find(a=>a.name===trainingName);if(row){for(const day of step===11?['03','04']:['04','11','18','25']){const el=document.querySelector('[data-cell="2025-07-'+day+'"][data-id="'+row.id+'"]');if(el){el.classList.add('tour-highlight');targets.push(el);}}}}
  arrow.removeAttribute('hidden');arrow.style.display='block';arrow.setAttribute('viewBox','0 0 '+W+' '+H);
  arrow.querySelectorAll('line').forEach(e=>e.remove());
@@ -1653,9 +1812,9 @@ function positionTour(target){
  }
  const hasArrow=!!arrow.querySelector('line');arrow.toggleAttribute('hidden',!hasArrow);arrow.style.display=hasArrow?'block':'none';
 }
-function updateTour(scroll=false){if(!tour)return;const list=activeTourSteps(),t=list[tour.step],done=t.done(),last=tour.step===list.length-1;if(t.auto&&done){advanceTour();return;}tourExtras(null);const task=tourTask(t,done,last);$('#tour-progress').textContent=(tour.mode==='create'?'Guided setup':'Daily training')+' • '+(tour.step+1)+' of '+list.length;$('#tour-title').textContent=t.title;$('#tour-instruction').textContent=task.instruction;$('#tour-action').textContent=task.action;$('#tour-feedback').textContent=done&&!last&&task.target===$('#tour-next')?'✓ Ready — select Next.':'';if($('#tour-feedback').textContent)$('#tour-action').textContent='';$('#tour-next').disabled=!done&&!task.review;$('#tour-next').textContent=last?(tour.mode==='create'?'Start Daily Training':'Finish'):'Next';$('#tour-back').disabled=tour.step===0;$('#tour-skip').hidden=last;$('#tour-panel').dataset.final=String(last);document.querySelectorAll('.tour-highlight').forEach(el=>el.classList.remove('tour-highlight'));const target=task.target;if(target){target.classList.add('tour-highlight');if(scroll&&target!==$('#tour-next'))target.scrollIntoView({block:'nearest',behavior:'instant'});}positionTour(target);}
+function updateTour(scroll=false){if(!tour)return;const list=activeTourSteps(),t=list[tour.step],done=t.done(),last=tour.step===list.length-1;if(t.auto&&done){advanceTour();return;}tourExtras(null);const task=tourTask(t,done,last);$('#tour-progress').textContent=(tour.mode==='create'?'Guided setup':tour.mode==='journal'?'Journal training':'Daily training')+' • '+(tour.step+1)+' of '+list.length;$('#tour-title').textContent=t.title;$('#tour-instruction').textContent=task.instruction;$('#tour-action').textContent=task.action;$('#tour-feedback').textContent=done&&!last&&task.target===$('#tour-next')?'✓ Ready — select Next.':'';if($('#tour-feedback').textContent)$('#tour-action').textContent='';$('#tour-next').disabled=!done&&!task.review;$('#tour-next').textContent=last?(tour.mode==='create'?'Start Daily Training':'Finish'):'Next';$('#tour-back').disabled=tour.step===0;$('#tour-skip').hidden=last;$('#tour-panel').dataset.final=String(last);document.querySelectorAll('.tour-highlight').forEach(el=>el.classList.remove('tour-highlight'));const target=task.target;if(target){target.classList.add('tour-highlight');if(scroll&&target!==$('#tour-next'))target.scrollIntoView({block:'nearest',behavior:'instant'});}positionTour(target);}
 window.addEventListener('resize',()=>{if(tour)updateTour();});window.addEventListener('scroll',()=>{if(tour)updateTour();},{passive:true});
-function exitTour(){if(!tour)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());({state,selected,view,storageIssue,personalWorkspace,editing,editingMeeting,editingOccurrence,activeCell}=tour.original);tour=null;document.querySelectorAll('.tour-highlight').forEach(el=>el.classList.remove('tour-highlight'));document.body.append($('#tour-panel'),$('#tour-arrow'),$('#tour-reference'));$('#tour-panel').classList.remove('tour-centered');$('#tour-panel').hidden=true;$('#tour-reference').hidden=true;$('#tour-arrow').setAttribute('hidden','');document.body.classList.remove('touring','tour-setup-layout','tour-side-layout','tour-daily-layout');$('#sample-toggle').disabled=false;$('#help-button').disabled=false;render();}
+function exitTour(){if(!tour)return;stopJournalSpeech();document.querySelectorAll('dialog[open]').forEach(d=>d.close());({state,selected,view,storageIssue,personalWorkspace,editing,editingMeeting,editingOccurrence,activeCell,journalEdit,journalQuery,journalFilterDate}=tour.original);tour=null;document.querySelectorAll('.tour-highlight').forEach(el=>el.classList.remove('tour-highlight'));document.body.append($('#tour-panel'),$('#tour-arrow'),$('#tour-reference'));$('#tour-panel').classList.remove('tour-centered');$('#tour-panel').hidden=true;$('#tour-reference').hidden=true;$('#tour-arrow').setAttribute('hidden','');document.body.classList.remove('touring','tour-setup-layout','tour-side-layout','tour-daily-layout');$('#sample-toggle').disabled=false;$('#help-button').disabled=false;render();}
 $('#tour-exit').onclick=exitTour;$('#tour-next').onclick=()=>{const d=tour?.mode==='create'?refs[tour.step]:null;if(d&&tour.optionIndex<d[2].length-1){tour.optionIndex++;if(tour.step===7){trainingField(d[1],'month');}else trainingField(d[1],d[2][tour.optionIndex][0]);updateTour();return;}if(tour?.mode==='daily'&&tour.step===3&&!tour.reviewed&&$('#occurrence-form')){tour.reviewed=true;updateTour();}else advanceTour();};$('#tour-back').onclick=()=>{const d=tour?.mode==='create'?refs[tour.step]:null;if(d&&(tour.optionIndex>0||tour.optionsFinished)){if(tour.optionsFinished)tour.optionsFinished=false;else tour.optionIndex--;trainingField(d[1],d[2][tour.optionIndex][0]);updateTour();}else goTour(tour.step-1);};$('#tour-skip').onclick=advanceTour;
 for(const event of ['click','input','change','submit','close'])document.addEventListener(event,()=>{if(tour)setTimeout(()=>updateTour(),0);},true);
 
