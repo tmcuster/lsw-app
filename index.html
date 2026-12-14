@@ -839,12 +839,12 @@ $('#reminder-dialog').addEventListener('click',e=>{
  if(reminderComplete){
   $('#reminder-confirm')?.remove();$('#reminder-completion')?.remove();
   const panel=document.createElement('div');panel.id='reminder-completion';
-  panel.innerHTML='<strong>Complete Note</strong><p class="muted">Describe what you accomplished if adding to Work Notes.</p><textarea aria-label="Completed work" id="reminder-completed-text"></textarea><div class="actions"><button type="button" id="reminder-completion-cancel">Cancel</button><button type="button" id="reminder-completion-only">Do Not Add to Work Notes</button><button type="button" class="reminder-save" id="reminder-completion-save">Add to Work Notes</button></div>';
+  panel.innerHTML='<strong>Complete Note</strong><p class="muted">Describe what you accomplished if adding to Work Notes.</p><textarea aria-label="Completed work" id="reminder-completed-text"></textarea><p id="reminder-capacity-error" role="alert" style="color:#ef4444;font-weight:600"></p><div class="actions"><button type="button" id="reminder-completion-cancel">Cancel</button><button type="button" id="reminder-completion-only">Do Not Add to Work Notes</button><button type="button" class="reminder-save" id="reminder-completion-save">Add to Work Notes</button></div>';
   b.closest('.reminder-row').after(panel);
-  const field=$('#reminder-completed-text');field.value=n.text;
+  const field=$('#reminder-completed-text');field.value=n.text;field.addEventListener('input',()=>{$('#reminder-capacity-error').textContent='';});
   $('#reminder-completion-cancel').onclick=()=>{panel.remove();b.focus();};
   $('#reminder-completion-only').onclick=()=>{n.completed=selected;n.addedToWorkNotes=false;refreshReminders();};
-  $('#reminder-completion-save').onclick=async()=>{const value=field.value.trim();if(!value){field.focus();return;}const previous=dayData(selected).notes,next=previous.trim()?previous.trimEnd()+'\n'+value:value;if(!acceptNotes(selected,next,previous)){alert('Work Notes were not added. Check printable space or complete without adding to Work Notes.');return;}if(!await confirmNotes(selected,next,previous))return;const day=writeDay(selected);day.notes=next;n.completed=selected;n.addedToWorkNotes=true;n.text=value;const notes=$('#notes');if(notes)notes.value=day.notes;updateNotesSpace();refreshReminders();};
+  $('#reminder-completion-save').onclick=async()=>{const value=field.value.trim();if(!value){field.focus();return;}const previous=dayData(selected).notes,next=previous.trim()?previous.trimEnd()+'\n'+value:value;if(!acceptNotes(selected,next,previous)){$('#reminder-capacity-error').textContent='Work Notes limit reached. Shorten this entry or select Do Not Add to Work Notes.';return;}if(!await confirmNotes(selected,next,previous))return;const day=writeDay(selected);day.notes=next;n.completed=selected;n.addedToWorkNotes=true;n.text=value;const notes=$('#notes');if(notes)notes.value=day.notes;updateNotesSpace();refreshReminders();};
   field.focus();panel.scrollIntoView({block:'nearest'});return;
  }
  if(editId){reminderEdit=n.id;$('#reminder-input').value=n.text;$('#reminder-form button').textContent='Save';$('#reminder-input').focus();return;}
@@ -1280,7 +1280,7 @@ function notesCalendar(month,print=false){
  const weeks=notesWeeks(month),cols=notesColumns(weeks);
  const order=[1,2,3,4,5,...(cols.includes(6)?[6]:[]),...(cols.includes(0)?[0]:[])];
  const rows=weeks.filter(w=>order.some(d=>!w[d].outside));
- return '<table class="log-grid notes-calendar" style="--notes-row-height:'+ (5.95/rows.length).toFixed(3)+'in"><thead><tr>'+order.map(d=>'<th scope="col">'+esc(weekdayNames[d])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(w=>'<tr>'+order.map(d=>{
+ return '<table class="log-grid notes-calendar" style="--notes-row-height:'+ (6.7/rows.length).toFixed(3)+'in"><thead><tr>'+order.map(d=>'<th scope="col">'+esc(weekdayNames[d])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(w=>'<tr>'+order.map(d=>{
  const {date,key,outside}=w[d],data=dayData(key);
  return '<td class="'+(outside?'outside':data.kind)+'">'+(outside?'':'<div class="day-heading">'+(data.kind?'<span class="day-kind-label">'+esc(dayKinds[data.kind])+'</span>':'')+(print?'<span class="day-label">'+date.getDate()+'</span>':'<button type="button" class="date-link" data-open-day="'+key+'">'+date.getDate()+'</button>')+'</div>'+printDayContents(data))+'</td>';
  }).join('')+'</tr>').join('')+'</tbody></table>';
@@ -1482,13 +1482,14 @@ document.querySelector('.nav').addEventListener('click', event => {
   if (event.target.dataset.view) selectDate(selected, event.target.dataset.view);
 });
 function notesCapacity(key,value){
- const weeks=notesWeeks(monthOf(key));
- // Reserve space for seven columns and six weeks to avoid shrinking existing notes when weekends are added.
+ const weeks=notesWeeks(monthOf(key)),cols=notesColumns(weeks),weekday=localDate(key).getDay();
+ if(value.trim()&&!cols.includes(weekday))cols.push(weekday);
+ const rows=weeks.filter(w=>cols.some(d=>!w[d].outside)).length;
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font='9.733px Arial';
- const width=125;
- const count=text=>String(text||'').split('\n').reduce((sum,line)=>{let n=1,w=0;for(const ch of line){const c=ctx.measureText(ch).width;if(w+c>width){n++;w=0;}w+=c;}return sum+n;},0);
- const meetings=dayData(key).meetings.reduce((n,m)=>n+count((timeText(scheduleOf(m).start)||'')+' '+m.title),0);
- return {used:value?count(value):0,max:Math.max(0,6-meetings)};
+ const width=10.2*96/cols.length-8;
+ const count=text=>{let total=0;for(const line of String(text).split('\n')){let n=1,w=0;for(const word of line.match(/\S+\s*|\s+/g)||[]){let size=ctx.measureText(word).width,limit=total+n===1?width-20:width;if(w&&w+size>limit){n++;w=0;limit=width;}for(const ch of word){const c=ctx.measureText(ch).width;if(w+c>limit){n++;w=0;limit=width;}w+=c;}}total+=n;}return total;};
+ const meetings=dayData(key).meetings.length;
+ return {used:value?count(value):0,max:Math.max(0,Math.floor((6.7*96/rows-10)/11.49)-meetings-(dayData(key).kind?1:0))};
 }
 function updateNotesSpace(rejected=false){const field=$('#notes'),label=$('#notes-space');if(!field||!label)return;const c=notesCapacity(selected,field.value);const full=rejected===true||c.used>=c.max;label.style.color=full?'#ef4444':'';label.style.fontWeight=full?'600':'';label.textContent=c.used+' / '+c.max+' estimated printable lines'+(c.used>c.max?' — Existing text preserved; PDF may overflow.':rejected===true?' — Work Notes limit reached. Additional text cannot be entered.':full?' — Printable line limit reached.':'');}
 async function confirmNotes(key,value,previous){
