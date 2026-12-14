@@ -291,11 +291,16 @@ html[data-theme="christian"] button:focus-visible{outline-color:#806322}
 html[data-theme="christian"] header select{color:#172b49;background:#fffdf7}
 }
 @media print{#faith-verse,#faith-tagline{display:none!important}}
-</style></head>
+</style><style>
+#version-button{font-size:.75rem;padding:.25rem .4rem;white-space:nowrap}
+#version-dialog{max-width:650px}#version-dialog h3{margin-top:1rem}#version-dialog p{margin:.35rem 0}
+@media screen{.notes-calendar{width:100%;table-layout:fixed;border-collapse:collapse;min-width:650px}.notes-calendar th,.notes-calendar td{border:1px solid var(--line);padding:.5rem;vertical-align:top}.notes-calendar td{height:110px;overflow-wrap:anywhere}.notes-calendar .day-heading{display:flex;justify-content:space-between;align-items:center}.notes-calendar .date-link{margin-left:auto}.notes-calendar .note{white-space:pre-wrap}.notes-calendar .meeting{padding:.1rem .2rem;background:var(--status-bg);color:var(--status-ink)}.notes-calendar td.holiday,.notes-calendar td.leave,.notes-calendar td.off{background:var(--status-bg);color:var(--status-ink)}.notes-calendar td.outside{background:#333}}
+@media print{.report .log-report .report-banner{padding:2pt 5pt}.report .log-report .report-banner em{font-size:9pt}.report .log-report .report-meta{margin:2pt 0;font-size:8pt}.report .log-report .log-month-title{padding:2pt;margin:0 0 3pt;font-size:11pt}.report .log-report .notes-calendar tbody tr{height:var(--notes-row-height)}.report .notes-calendar .meeting{white-space:normal;overflow:visible;text-overflow:clip}.report .notes-calendar .day-heading{margin-bottom:1pt}.report .notes-calendar .note{overflow-wrap:anywhere}}
+</style><style>@media screen{header .bar .header-report-actions{flex-wrap:nowrap;gap:.35rem;min-width:0}header .bar .header-report-actions button{white-space:nowrap;flex-shrink:0;padding-inline:.55rem}header .bar .header-report-actions .saved{white-space:normal;line-height:1.2;min-width:0;margin-right:0}header .bar .header-theme-controls{min-width:0}}@media screen and (max-width:1500px){header .bar .header-report-actions button{font-size:.85rem;padding-inline:.4rem}header .bar .header-report-actions .saved{font-size:.72rem}header .bar .header-report-actions{gap:.25rem}}@media screen and (max-width:800px){header .bar .header-report-actions{flex-wrap:wrap}}</style><style>@media screen{.notes-calendar td .day-heading{display:contents}.notes-calendar td .date-link{float:right;margin:0 0 .15rem .4rem;padding:0 .2rem;min-width:0;min-height:0;line-height:1.4;border:0!important;background:transparent!important;color:inherit!important;font-weight:700}.notes-calendar td .day-kind-label{display:inline-block;margin-right:.3rem}.notes-calendar td .meeting{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;min-width:0}.notes-calendar td .note{white-space:pre-wrap;overflow-wrap:anywhere}.notes-calendar td.holiday .date-link,.notes-calendar td.leave .date-link,.notes-calendar td.off .date-link{color:var(--status-ink)!important}}</style><style>@media print{.report .notes-calendar td .day-heading{display:contents}.report .notes-calendar td .day-heading .day-label{float:right;margin:0 0 0 3pt;font-size:8pt;line-height:1.1;color:inherit}.report .notes-calendar td .day-kind-label{display:inline-block;margin-right:2pt}.report .notes-calendar td .meeting{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.report .notes-calendar td .note{white-space:pre-wrap;overflow-wrap:anywhere}}</style></head>
 <body>
 <div id="app">
 <header><div class="bar">
-<div class="identity"><span class="mark" aria-hidden="true">✓</span><div><h1>Leader Standard Work</h1><span class="brand-sub" id="identity"></span><span id="faith-tagline" hidden>Lead with faith. Serve with purpose.</span></div></div>
+<div class="identity"><button type="button" id="version-button" title="Version History">v1.02</button><span class="mark" aria-hidden="true">✓</span><div><h1>Leader Standard Work</h1><span class="brand-sub" id="identity"></span><span id="faith-tagline" hidden>Lead with faith. Serve with purpose.</span></div></div>
 <div class="header-theme-controls"><label class="theme-control">Theme <select id="theme-choice"><option value="original">Original</option><option value="dark">Dark mode</option><option value="christmas">Christmas</option><option value="thanksgiving">Thanksgiving</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option><option value="halloween">Halloween</option><option value="patriotic">Patriotic</option><option value="christian">Christian</option><option value="auto">Automatic seasonal</option></select></label><label class="theme-control"><input type="checkbox" id="decor-choice" checked> Decorations</label></div><div class="actions header-report-actions"><span class="saved" id="save-state" role="status"></span><button type="button" class="primary" id="pdf-button">Export PDF</button><button type="button" id="sample-toggle" aria-pressed="false">View Sample</button><button type="button" id="help-button">? Help</button></div>
 </div><div id="seasonal-strip" aria-hidden="true" hidden></div><div id="faith-verse" hidden></div></header>
 <main>
@@ -305,7 +310,7 @@ html[data-theme="christian"] header select{color:#172b49;background:#fffdf7}
 <section id="content"></section>
 </main>
 </div>
-<dialog id="help-dialog" aria-labelledby="help-title"><div class="actions" style="justify-content:space-between"><h2 id="help-title">Leader Standard Work Help Center</h2><button type="button" id="help-close">Close ×</button></div><div class="help-layout"><nav class="help-nav" aria-label="Help topics"><button data-help="foundation">Understanding Leader Standard Work</button><button data-help="start">Getting Started</button><button data-help="create">Creating Your Leader Standard Work</button><button data-help="daily">Daily Workspace</button><button data-help="journal">Daily Journal</button></nav><article id="help-body" class="help-body"></article></div></dialog>
+<dialog id="version-dialog" aria-labelledby="version-title"><div class="actions" style="justify-content:space-between"><h2 id="version-title">Version History</h2><button type="button" onclick="this.closest('dialog').close()">Close ×</button></div><section class="version-entry"><h3>Version 1.02 — December 14, 2026</h3><p><strong>New Features</strong></p><ul><li>Version History with recent and full release views.</li><li>Monthly Work Notes calendar with clickable dates and tracker navigation.</li></ul><p><strong>Enhancements</strong></p><ul><li>Dynamic weekend columns and compact monthly Work Notes PDF layout.</li><li>Printable line counter and red capacity warning.</li><li>Confirmation before entering notes on future dates, holidays, leave and nonworking days.</li></ul><p><strong>Bug Fixes</strong></p><ul><li>Improved header fit on smaller monitors and monthly PDF date and meeting layout.</li></ul><p><strong>Training &amp; Help</strong></p><ul><li>Updated Work Notes guidance, monthly calendar instructions and version history help.</li></ul></section><section class="version-entry"><h3>Version 1.01 — December 10, 2026</h3><p><strong>New Features</strong></p><ul><li>Christian theme.</li></ul><p><strong>Enhancements</strong></p><ul><li>Complete carried-over notes with or without adding to Work Notes.</li></ul></section><section class="version-entry"><h3>Version 1.00 — December 9, 2026</h3><p>Baseline production release: Daily Workspace, Monthly Tracker, recurring activities, Work Notes, Major Wins, Daily Journal, Quick Links, PDF exports, training, themes and backup.</p></section><div class="actions" style="justify-content:center;margin-top:1rem"><button type="button" id="version-show-all" aria-expanded="false">Show All Versions</button></div></dialog><dialog id="help-dialog" aria-labelledby="help-title"><div class="actions" style="justify-content:space-between"><h2 id="help-title">Leader Standard Work Help Center</h2><button type="button" id="help-close">Close ×</button></div><div class="help-layout"><nav class="help-nav" aria-label="Help topics"><button data-help="foundation">Understanding Leader Standard Work</button><button data-help="start">Getting Started</button><button data-help="create">Creating Your Leader Standard Work</button><button data-help="daily">Daily Workspace</button><button data-help="journal">Daily Journal</button></nav><article id="help-body" class="help-body"></article></div></dialog>
 <aside id="tour-panel" hidden aria-label="Interactive walkthrough"><div class="actions"><strong id="tour-progress"></strong><button id="tour-exit" type="button">Exit walkthrough</button></div><h3 id="tour-title"></h3><p id="tour-instruction"></p><div id="tour-option" hidden></div><p id="tour-action"></p><p id="tour-feedback" role="status"></p><div class="actions"><button id="tour-back">Back</button><button id="tour-skip">Skip</button><button id="tour-next" class="primary">Next</button></div></aside>
 <aside id="tour-reference" hidden></aside><svg id="tour-arrow" hidden aria-hidden="true"><defs><marker id="tour-tip" markerWidth="24" markerHeight="24" refX="20" refY="12" viewBox="0 0 24 24" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L24 12 L0 24 Z" fill="#ff2020"/></marker></defs><line stroke="#ff2020" stroke-width="8" stroke-linecap="round" marker-end="url(#tour-tip)"/></svg>
 <dialog id="remove-activity-dialog" aria-labelledby="remove-activity-title"><h3 id="remove-activity-title">Remove Activity?</h3><p>Remove <strong id="remove-activity-name"></strong> from the selected month and all future months?</p><ul><li>Completed, withdrawn and not completed records will remain.</li><li>Blank or planned occurrences will be removed.</li><li>Future recurring occurrences will stop.</li></ul><p id="remove-activity-count" role="status"></p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button value="remove" style="background:#a52222!important;color:white!important">Remove activity</button></form></dialog>
@@ -722,6 +727,7 @@ async function confirmFutureStatus(key,status,name) {
   if(key<=today||!['c','x'].includes(status))return true;
   const dialog=$('#future-status-dialog');
   if(dialog.open)return false;
+  $('#future-status-title').textContent='Future Date Confirmation';
   $('#future-status-message').textContent='You are marking an activity as '+(status==='c'?'Completed (C)':'Not Completed (X)')+' for a future date.';
   $('#future-status-date').textContent=formatDate(localDate(key),{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   $('#future-status-activity').textContent=name;
@@ -838,7 +844,7 @@ $('#reminder-dialog').addEventListener('click',e=>{
   const field=$('#reminder-completed-text');field.value=n.text;
   $('#reminder-completion-cancel').onclick=()=>{panel.remove();b.focus();};
   $('#reminder-completion-only').onclick=()=>{n.completed=selected;n.addedToWorkNotes=false;refreshReminders();};
-  $('#reminder-completion-save').onclick=()=>{const value=field.value.trim();if(!value){field.focus();return;}const day=writeDay(selected);day.notes=day.notes&&day.notes.trim()?day.notes.trimEnd()+'\n'+value:value;n.completed=selected;n.addedToWorkNotes=true;n.text=value;const notes=$('#notes');if(notes)notes.value=day.notes;refreshReminders();};
+  $('#reminder-completion-save').onclick=async()=>{const value=field.value.trim();if(!value){field.focus();return;}const previous=dayData(selected).notes,next=previous.trim()?previous.trimEnd()+'\n'+value:value;if(!acceptNotes(selected,next,previous)){alert('Work Notes were not added. Check printable space or complete without adding to Work Notes.');return;}if(!await confirmNotes(selected,next,previous))return;const day=writeDay(selected);day.notes=next;n.completed=selected;n.addedToWorkNotes=true;n.text=value;const notes=$('#notes');if(notes)notes.value=day.notes;updateNotesSpace();refreshReminders();};
   field.focus();panel.scrollIntoView({block:'nearest'});return;
  }
  if(editId){reminderEdit=n.id;$('#reminder-input').value=n.text;$('#reminder-form button').textContent='Save';$('#reminder-input').focus();return;}
@@ -890,10 +896,10 @@ function renderDay() {
         ${all.length ? '<p class="status-help"><button type="button" id="schedule-activity">Add or reschedule an activity</button></p>' : ''}
       </div></section>
       <div class="daily-right"><section class="card"><div class="card-head"><h3>Work log</h3>${reminderButton()}</div><div class="card-body">
-        ${localDate(selected).getDay() % 6 === 0 ? '<p class="day-message muted">Weekend entries appear in a PDF appendix if you add them.</p>' : ''}
+        ${localDate(selected).getDay() % 6 === 0 ? '<p class="day-message muted">Weekend Work Notes add a weekend column to the monthly calendar.</p>' : ''}
         <div class="field"><label for="notes">Work notes</label>
           <textarea id="notes" placeholder="What did you work on today?">
-${esc(data.notes)}</textarea></div>
+${esc(data.notes)}</textarea><small id="notes-space" role="status"></small></div>
         <div class="field wins-field"><label for="wins"><span class="win-icon" aria-hidden="true">🏆</span>Major Wins &amp; Accomplishments</label><textarea id="wins" placeholder="What significant wins or accomplishments did you achieve today?">${esc(data.wins)}</textarea></div>
         </div></section><section class="card"><div class="card-head"><h3>Meetings and planned work</h3></div><div class="card-body"><div class="log">${meetings}</div>
         <form id="meeting-form" class="meeting-form">
@@ -905,6 +911,7 @@ ${esc(data.notes)}</textarea></div>
         ${meeting ? '<div class="actions status-help"><button type="button" id="cancel-meeting">Cancel edit</button><button type="button" id="remove-meeting">Remove entry</button></div>' : ''}
       </div></section></div>
     </div>`;
+  updateNotesSpace();
   alignQuickColumns();
 }
 
@@ -944,6 +951,9 @@ function renderTracker() {
     legend() + '</div><div class="scroll"><table class="tracker"><thead><tr><th class="task" rowspan="2" scope="col">Critical activity</th>' +
     '<th class="when" rowspan="2" scope="col">Day / hour</th>' + weekHeaders + '</tr><tr>' + dateHeaders +
     '</tr></thead><tbody>' + body + '</tbody></table></div></section>';
+  $('#content').insertAdjacentHTML('beforeend','<div class="actions" style="margin:1rem 0"><button type="button" id="jump-notes">View Work Notes ↓</button></div><section class="card" id="monthly-notes"><div class="card-head"><h3>Monthly Work Notes</h3><button type="button" id="jump-tracker">Back to Tracker ↑</button></div><div class="scroll">'+notesCalendar(month)+'</div></section>');
+  $('#jump-notes').onclick=()=>$('#monthly-notes').scrollIntoView({behavior:'smooth'});
+  $('#jump-tracker').onclick=()=>$('#content').scrollIntoView({behavior:'smooth'});
   sizeWideTracker();
 }
 
@@ -1247,31 +1257,39 @@ function printTracker(month, weeks) {
 
 function printDayContents(data) {
   return [...data.meetings].sort((a,b)=>sortTime(scheduleOf(a)).localeCompare(sortTime(scheduleOf(b)))).map(entry =>
-    '<div class="meeting ' + entry.status + '">' + esc((timeText(scheduleOf(entry).start) ? timeText(scheduleOf(entry).start) + ' – ' : '') + entry.title) + '</div>'
+    '<div class="meeting ' + entry.status + '" title="'+esc((timeText(scheduleOf(entry).start) ? timeText(scheduleOf(entry).start) + ' – ' : '') + entry.title)+'">' + esc((timeText(scheduleOf(entry).start) ? timeText(scheduleOf(entry).start) + ' – ' : '') + entry.title) + '</div>'
   ).join('') + '<div class="note">' + esc(data.notes) + '</div>';
 }
 
-function printWorkNotesHeader(){return '<h1>Leader Standard Work</h1><div class="report-banner"><span>LEADER STANDARD WORK</span><span>'+esc(state.profile.role)+'</span><em>'+esc(state.profile.organization)+'</em></div><div class="report-meta"><span><b>Owner</b> '+esc(state.profile.owner)+'</span><span><b>Month/Year</b> '+esc(monthLabel(monthOf(selected)))+'</span></div>';}
-function printLog(weeks) {
-  const headers = weeks.map((_, i) => '<th scope="col">WEEK ' + (i + 1) + '</th>').join('');
-  const rows = [1,2,3,4,5].map(weekday =>
-    '<tr><th scope="row"><span class="weekday-vertical">' + weekdayNames[weekday].toUpperCase() + '</span></th>' +
-    weeks.map(week => {
-      const { date, key, outside } = week[weekday];
-      const data = dayData(key);
-      return '<td class="' + (outside ? 'outside' : data.kind) + '">' + (outside ? '' :
-        '<div class="day-heading">' + (data.kind ? '<span class="day-kind-label">' + esc(dayKinds[data.kind]) + '</span>' : '') + '<span class="day-label">' + date.getDate() + '</span></div>' + printDayContents(data)) + '</td>';
-    }).join('') + '</tr>'
-  ).join('');
-  const weekends = weeks.flatMap(week => [week[0], week[6]]).filter(({ key, outside }) =>
-    !outside && (dayData(key).notes.trim() || dayData(key).meetings.length));
-  return '<section class="log-report">' + printWorkNotesHeader() + '<h2 class="log-month-title">Work Notes</h2><table class="log-grid"><colgroup><col style="width:4%">' +
-    weeks.map(() => '<col>').join('') + '</colgroup><thead><tr><th></th>' + headers +
-    '</tr></thead><tbody>' + rows + '</tbody></table></section>' +
-    (weekends.length ? '<section class="log-report">'+printWorkNotesHeader()+'<h2 class="log-month-title">Weekend Work Notes</h2><div class="log-grid">' +
-      weekends.map(({date,key}) => '<h3>' + esc(dayLabel(date)) + '</h3>' + printDayContents(dayData(key))).join('') + '</div></section>' : '');
+function oldPrintWorkNotesHeader(){return '<h1>Leader Standard Work</h1><div class="report-banner"><span>LEADER STANDARD WORK</span><span>'+esc(state.profile.role)+'</span><em>'+esc(state.profile.organization)+'</em></div><div class="report-meta"><span><b>Owner</b> '+esc(state.profile.owner)+'</span><span><b>Month/Year</b> '+esc(monthLabel(monthOf(selected)))+'</span></div>';}
+function notesColumns(weeks){
+ const has=d=>weeks.some(w=>!w[d].outside&&dayData(w[d].key).notes.trim());
+ return [...(has(0)?[0]:[]),1,2,3,4,5,...(has(6)?[6]:[])];
 }
-
+function notesWeeks(month){
+ const first=firstOf(month),end=firstOf(nextMonth(month,1)),start=shift(first,-((first.getDay()+6)%7));
+ const weeks=[];
+ for(let monday=start;monday<end;monday=shift(monday,7)){
+  const week=Array(7);
+  for(let i=0;i<7;i++){const date=shift(monday,i),key=dateKey(date);week[date.getDay()]={date,key,outside:monthOf(key)!==month};}
+  weeks.push(week);
+ }
+ return weeks;
+}
+function notesCalendar(month,print=false){
+ const weeks=notesWeeks(month),cols=notesColumns(weeks);
+ const order=[1,2,3,4,5,...(cols.includes(6)?[6]:[]),...(cols.includes(0)?[0]:[])];
+ const rows=weeks.filter(w=>order.some(d=>!w[d].outside));
+ return '<table class="log-grid notes-calendar" style="--notes-row-height:'+ (5.95/rows.length).toFixed(3)+'in"><thead><tr>'+order.map(d=>'<th scope="col">'+esc(weekdayNames[d])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(w=>'<tr>'+order.map(d=>{
+ const {date,key,outside}=w[d],data=dayData(key);
+ return '<td class="'+(outside?'outside':data.kind)+'">'+(outside?'':'<div class="day-heading">'+(data.kind?'<span class="day-kind-label">'+esc(dayKinds[data.kind])+'</span>':'')+(print?'<span class="day-label">'+date.getDate()+'</span>':'<button type="button" class="date-link" data-open-day="'+key+'">'+date.getDate()+'</button>')+'</div>'+printDayContents(data))+'</td>';
+ }).join('')+'</tr>').join('')+'</tbody></table>';
+}
+function printWorkNotesHeader(){return '<div class="report-banner"><span>LEADER STANDARD WORK</span><span>'+esc(state.profile.role)+'</span><em>'+esc(state.profile.organization)+'</em></div><div class="report-meta"><span><b>Owner</b> '+esc(state.profile.owner)+'</span><span><b>Month/Year</b> '+esc(monthLabel(monthOf(selected)))+'</span></div>';}
+function printLog(weeks){
+ const month=monthOf(selected), omitted=notesWeeks(month).flat().filter(x=>!x.outside&&!notesColumns(notesWeeks(month)).includes(x.date.getDay())&&dayData(x.key).meetings.length);
+ return '<section class="log-report">'+printWorkNotesHeader()+'<h2 class="log-month-title">Work Notes</h2>'+notesCalendar(month,true)+'</section>'+(omitted.length?'<section class="log-report"><h2>Weekend meetings and planned work</h2>'+omitted.map(x=>'<h3>'+esc(dayLabel(x.date))+'</h3>'+printDayContents(dayData(x.key))).join('')+'</section>':'');
+}
 function printWins(month,weeks) {
   const entries=weeks.flat().filter(({outside,key})=>!outside&&dayData(key).wins?.trim());
   if(!entries.length)return '';
@@ -1463,10 +1481,65 @@ $('#cell-actions').addEventListener('click', async event => {
 document.querySelector('.nav').addEventListener('click', event => {
   if (event.target.dataset.view) selectDate(selected, event.target.dataset.view);
 });
-$('#content').addEventListener('input', event => {
+function notesCapacity(key,value){
+ const weeks=notesWeeks(monthOf(key));
+ // Reserve space for seven columns and six weeks to avoid shrinking existing notes when weekends are added.
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font='9.733px Arial';
+ const width=125;
+ const count=text=>String(text||'').split('\n').reduce((sum,line)=>{let n=1,w=0;for(const ch of line){const c=ctx.measureText(ch).width;if(w+c>width){n++;w=0;}w+=c;}return sum+n;},0);
+ const meetings=dayData(key).meetings.reduce((n,m)=>n+count((timeText(scheduleOf(m).start)||'')+' '+m.title),0);
+ return {used:value?count(value):0,max:Math.max(0,6-meetings)};
+}
+function updateNotesSpace(rejected=false){const field=$('#notes'),label=$('#notes-space');if(!field||!label)return;const c=notesCapacity(selected,field.value);const full=rejected===true||c.used>=c.max;label.style.color=full?'#ef4444':'';label.style.fontWeight=full?'600':'';label.textContent=c.used+' / '+c.max+' estimated printable lines'+(c.used>c.max?' — Existing text preserved; PDF may overflow.':rejected===true?' — Work Notes limit reached. Additional text cannot be entered.':full?' — Printable line limit reached.':'');}
+async function confirmNotes(key,value,previous){
+ if(!value.trim()||previous.trim())return true;
+ const future=key>(personalWorkspace?'2025-07-22':currentDate()),kind=dayData(key).kind;
+ if(!future&&!kind)return true;
+ const dialog=$('#future-status-dialog');if(dialog.open)return false;
+ $('#future-status-title').textContent=future?'Future Date Confirmation':'Nonworking Date Confirmation';
+ $('#future-status-message').textContent='You are entering Work Notes '+(future?'for a future date':'on a '+dayKinds[kind])+ (future&&kind?' designated as '+dayKinds[kind]:'')+'.';
+ $('#future-status-date').textContent=formatDate(localDate(key),{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ $('#future-status-activity').textContent='';
+ dialog.returnValue='cancel';
+ return new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='continue'),{once:true});dialog.showModal();});
+}
+function acceptNotes(key,value,previous){
+ const c=notesCapacity(key,value),old=notesCapacity(key,previous);
+ return c.used<=c.max||(old.used>c.max&&value.length<=previous.length&&c.used<=old.used);
+}
+function showVersionHistory(all=false){
+ const entries=[...$('#version-dialog').querySelectorAll('.version-entry')];
+ entries.forEach((entry,i)=>entry.hidden=!all&&i>=3);
+ const button=$('#version-show-all');
+ button.textContent=all?'Show Recent Versions':'Show All Versions';
+ button.setAttribute('aria-expanded',String(all));
+}
+$('#version-show-all').onclick=()=>showVersionHistory($('#version-show-all').getAttribute('aria-expanded')!=='true');
+$('#version-button').onclick=()=>{showVersionHistory();$('#version-dialog').showModal();};
+const approvedNoteFields=new WeakSet();
+$('#content').addEventListener('beforeinput',async event=>{
+ const field=event.target;if(field.id!=='notes'||approvedNoteFields.has(field)||!event.inputType.startsWith('insert'))return;
+ const key=selected,previous=dayData(key).notes;
+ if(previous.trim()||(!dayData(key).kind&&key<=(personalWorkspace?'2025-07-22':currentDate())))return;
+ if(!event.cancelable)return;
+ event.preventDefault();
+ const inserted=event.data??event.dataTransfer?.getData('text/plain')??'';
+ const start=field.selectionStart,end=field.selectionEnd;
+ if(!await confirmNotes(key,inserted||'entry',previous)||selected!==key||!field.isConnected)return;
+ approvedNoteFields.add(field);
+ field.focus();
+ if(inserted){field.setRangeText(inserted,start,end,'end');field.dispatchEvent(new Event('input',{bubbles:true}));}
+});
+$('#content').addEventListener('input', async event => {
   if(event.target.id==='journal-search'){journalQuery=event.target.value;renderJournalList();return;}
   if (event.target.id === 'notes' || event.target.id === 'wins') {
+    if(event.target.id==='notes'){
+      const key=selected,previous=dayData(key).notes,value=event.target.value;
+      if(!acceptNotes(key,value,previous)){event.target.value=previous;updateNotesSpace(true);return;}
+      if(!approvedNoteFields.has(event.target)&&value.trim()&&!previous.trim()&&(dayData(key).kind||key>(personalWorkspace?'2025-07-22':currentDate()))){event.target.value=previous;if(!await confirmNotes(key,value,previous)||selected!==key){updateNotesSpace();return;}event.target.value=value;approvedNoteFields.add(event.target);}
+    }
     writeDay(selected)[event.target.id] = event.target.value;
+    if(event.target.id==='notes')updateNotesSpace();
     persist();
   }
 });
@@ -1693,7 +1766,7 @@ foundation:`<h2>Understanding Leader Standard Work</h2><p>Leader Standard Work (
 start:`<h2>Getting Started</h2><ol><li>Explore View Sample without affecting your data.</li><li>In Setup &amp; backup, enter your name, role and organization.</li><li>Create recurring leadership responsibilities and choose scheduling rules.</li><li>Use Daily workspace to execute and document work.</li><li>Download regular backups; data is stored in this browser.</li></ol><p>Start with the Daily Workspace walkthrough to practice using the real controls.</p><button data-help="create">Create your first activity →</button>`,
 create:`<h2>Creating Your Leader Standard Work</h2><p>Start with an empty training workspace and learn each field of the actual Add activity form. Your personal data is protected.</p><button id="start-create-tour" class="primary">▶ Start guided setup</button><h3>Sections and recurrence</h3><p>Section organizes responsibilities; recurrence determines their schedule. Daily, weekly, biweekly/monthly and additional short-term activities serve different planning horizons.</p><h3>Nonworking days</h3><p>Eligible activities can move backward or forward to a working day, including across months and years. Short-term activities stay in their selected month.</p><h3>After setup</h3><p>See your saved activity in the Monthly Tracker and observe holiday rescheduling before moving to the populated Daily Workspace training.</p>`,
 journal:`<h2>Daily Journal</h2><p>Document conversations, observations, decisions and thoughts worth remembering, rather than work performed or activity outcomes.</p><button id="start-journal-tour" class="primary">▶ Start Interactive Walkthrough</button><p class="muted">Practice with temporary sample data. Your original workspace is restored on exit.</p><h3>Entries and preview</h3><p>Select a date, type an entry and select Save Entry. Clear Entry clears only the draft. The left panel manages entries; the right panel displays matching entries in chronological order with your profile header.</p><h3>Voice dictation</h3><p>Select Start Dictation, review the privacy notice and allow microphone access if prompted and permitted by your organization. Your browser may send audio to an external recognition service. Stop dictation and review the text before saving. Typing is always available.</p><h3>Manage and find entries</h3><p>Edit updates an existing entry. Delete requires confirmation and cannot be undone. Search all dates by keyword, filter by calendar date, or combine both. Clear Date removes only the date filter. With neither filter, the selected day is shown.</p><h3>Storage and reporting</h3><p>Journal entries are included in JSON backups and excluded from existing PDF reports. From Daily Journal, select Export PDF and choose a single day, week (Monday–Sunday), month or custom date range. The journal prints separately in chronological order; empty dates are omitted. Review the print preview and select Save as PDF.</p>`,
-daily:`<h2>Daily Workspace</h2><p>Plan, execute and document daily leadership responsibilities.</p><button id="start-tour" class="primary">▶ Start Interactive Walkthrough</button><p class="muted">Practice in a fresh, temporary sample workspace. Your personal data and existing sample session are restored on exit.</p><h3>1. Navigation</h3><p>Use previous/next, the date selector or Today to navigate.</p><h3>2. Activity statuses</h3><p><b>Plan:</b> scheduled; <b>C:</b> completed with no issues; <b>X:</b> not completed; <b>W:</b> withdrawn. Record the actual outcome. Selecting C or X for a future date requires confirmation; Plan and W do not. Cancel leaves the status unchanged.</p><h3>3. Unresolved activities</h3><p>Red identifies prior recurring activities still in Plan. Select the notification and a row to navigate to its date; assign a status. Green means none remain.</p><h3>4. Editing and rescheduling</h3><p>Use the pencil to change an occurrence time, restore standard time or move an eligible occurrence to a later working date without an existing occurrence. Remove Activity stops recurrence in the selected and future months, retaining recorded outcomes.</p><h3>5. Meetings and planned work</h3><p>In the separate Meetings and Planned Work panel, enter a title and optional times, select Include in Daily Activities if desired, then Add. To reschedule a meeting or planned work entry, select its pencil (or Edit), change the Date and times as needed, then Save. The entry moves to the selected date without leaving a withdrawn entry on the original day. Daily Activities displays Rescheduled from with the original date, even after repeated moves. Returning to the original date clears the label; time-only edits do not change it.</p><h3>6. Work notes</h3><p>Record work, decisions and follow-up actions. Notes autosave.</p><h3>Major Wins &amp; Accomplishments</h3><p>Document significant outcomes in the optional gold-bordered field. Wins autosave and appear on a dedicated monthly PDF page when present.</p><h3>7. Daily Notes and next working day reminders</h3><p>Select Notes above the Work Log. The Today counter is yellow when reminders are due; the Next Day counter is green when reminders are scheduled for the next working day. Empty counters are gray.</p><ul><li><b>Next Day Notes:</b> Enter one reminder at a time and select Add. Edit or delete individual reminders as needed.</li><li><b>Notes for Today:</b> Review incoming reminders. Select the green checkmark to complete a note, edit the accomplishment text, and select Add to Work Notes. This appends the text to the selected day’s Work Notes. Alternatively, select Do Not Add to Work Notes to complete the reminder without changing the Work Log. Both options retain the completed note on that date under Completed Today, exclude it from outstanding counters and prevent carryover. Carry Over moves a note to the next working day; Delete opens an inline confirmation. Closing the window does not delete notes.</li><li>Unresolved notes automatically carry forward as actual working days pass. Holidays, Leave and Nonworking days are excluded from scheduling and age calculations. Changing the calendar can change the destination.</li><li>Original creation dates remain unchanged. Notes show working-day age and manual or automatic carryover information. Older notes appear first; age is neutral at 0–1 days, yellow at 2 and red at 3 or more.</li><li>The notes window opens automatically on the first visit to the current working day with incoming notes during the session. Use the Notes button to reopen it.</li><li>Notes autosave, are included in JSON backups, and do not affect activity statuses or Wins. Completed notes transferred to Work Notes appear in existing Work Log exports.</li></ul><h3>8. Nonworking days</h3><p>Choose Holiday, Leave or Nonworking day. Eligible recurring activities move according to their configured rules.</p><h3>9. Daily routine</h3><p>Start by reviewing unresolved work and protecting Quadrant II time. Update statuses during the day. Finish by documenting outcomes and reviewing tomorrow.</p>`
+daily:`<h2>Daily Workspace</h2><p>Plan, execute and document daily leadership responsibilities.</p><button id="start-tour" class="primary">▶ Start Interactive Walkthrough</button><p class="muted">Practice in a fresh, temporary sample workspace. Your personal data and existing sample session are restored on exit.</p><h3>1. Navigation</h3><p>Use previous/next, the date selector or Today to navigate.</p><h3>2. Activity statuses</h3><p><b>Plan:</b> scheduled; <b>C:</b> completed with no issues; <b>X:</b> not completed; <b>W:</b> withdrawn. Record the actual outcome. Selecting C or X for a future date requires confirmation; Plan and W do not. Cancel leaves the status unchanged.</p><h3>3. Unresolved activities</h3><p>Red identifies prior recurring activities still in Plan. Select the notification and a row to navigate to its date; assign a status. Green means none remain.</p><h3>4. Editing and rescheduling</h3><p>Use the pencil to change an occurrence time, restore standard time or move an eligible occurrence to a later working date without an existing occurrence. Remove Activity stops recurrence in the selected and future months, retaining recorded outcomes.</p><h3>5. Meetings and planned work</h3><p>In the separate Meetings and Planned Work panel, enter a title and optional times, select Include in Daily Activities if desired, then Add. To reschedule a meeting or planned work entry, select its pencil (or Edit), change the Date and times as needed, then Save. The entry moves to the selected date without leaving a withdrawn entry on the original day. Daily Activities displays Rescheduled from with the original date, even after repeated moves. Returning to the original date clears the label; time-only edits do not change it.</p><h3>6. Work notes</h3><p>Record work, decisions and follow-up actions. Notes autosave as you type. When starting notes on a future date, Holiday, Leave or Nonworking day, select Yes, Continue to proceed or Cancel to leave the notes unchanged. The day designation remains unchanged.</p><p>The printable line counter estimates available space, including meetings and planned work. A red warning indicates the line limit or rejected additional text. Shorten notes to free space. Existing over-limit notes are preserved, but the PDF may overflow.</p><h3>Monthly Work Notes</h3><p>In Monthly Tracker, select View Work Notes ↓ to see the selected month’s meetings, planned work and notes. Select a date to open its Daily Workspace, or Back to Tracker ↑ to return to the activity tracker. Saturday and Sunday columns appear only when notes exist on those weekdays; deleting all notes for that weekday removes its column. Hover over a shortened meeting title to read it in full on screen.</p><p>In Export, select Work Notes for the monthly LSW report. The PDF uses the same calendar layout with a compact header. Long meeting titles may be shortened in print; weekend meetings without notes are listed separately when needed.</p><h3>Version History</h3><p>Select the version number at the upper left to review the three most recent versions. Select Show All Versions to see the full release history.</p><h3>Major Wins &amp; Accomplishments</h3><p>Document significant outcomes in the optional gold-bordered field. Wins autosave and appear on a dedicated monthly PDF page when present.</p><h3>7. Daily Notes and next working day reminders</h3><p>Select Notes above the Work Log. The Today counter is yellow when reminders are due; the Next Day counter is green when reminders are scheduled for the next working day. Empty counters are gray.</p><ul><li><b>Next Day Notes:</b> Enter one reminder at a time and select Add. Edit or delete individual reminders as needed.</li><li><b>Notes for Today:</b> Review incoming reminders. Select the green checkmark to complete a note, edit the accomplishment text, and select Add to Work Notes. This appends the text to the selected day’s Work Notes. Alternatively, select Do Not Add to Work Notes to complete the reminder without changing the Work Log. Both options retain the completed note on that date under Completed Today, exclude it from outstanding counters and prevent carryover. Carry Over moves a note to the next working day; Delete opens an inline confirmation. Closing the window does not delete notes.</li><li>Unresolved notes automatically carry forward as actual working days pass. Holidays, Leave and Nonworking days are excluded from scheduling and age calculations. Changing the calendar can change the destination.</li><li>Original creation dates remain unchanged. Notes show working-day age and manual or automatic carryover information. Older notes appear first; age is neutral at 0–1 days, yellow at 2 and red at 3 or more.</li><li>The notes window opens automatically on the first visit to the current working day with incoming notes during the session. Use the Notes button to reopen it.</li><li>Notes autosave, are included in JSON backups, and do not affect activity statuses or Wins. Completed notes transferred to Work Notes appear in existing Work Log exports.</li></ul><h3>8. Nonworking days</h3><p>Choose Holiday, Leave or Nonworking day. Eligible recurring activities move according to their configured rules.</p><h3>9. Daily routine</h3><p>Start by reviewing unresolved work and protecting Quadrant II time. Update statuses during the day. Finish by documenting outcomes and reviewing tomorrow.</p>`
 };
 function showHelp(topic='foundation'){document.querySelectorAll('.help-nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.help===topic)));$('#help-body').innerHTML=helpTopics[topic];$('#help-body').scrollTop=0;if(!$('#help-dialog').open)$('#help-dialog').showModal();}
 $('#help-button').onclick=()=>showHelp('foundation');
@@ -1707,7 +1780,7 @@ const tourSteps=[
 {title:'Edit an occurrence time',instruction:'Click the pencil beside Review operational performance. An end time must be later than the start time. Change Start to 08:30 and End to 09:00, then click Save this occurrence.',target:()=>$('#occurrence-form')||document.querySelector('[data-occurrence-edit="sample-1"]'),setup:()=>{delete writeDay('2025-07-22').times?.['sample-1'];selectDate('2025-07-22','day');},done:()=>{const v=dayData('2025-07-22').times?.['sample-1'];return !!v&&v.start==='08:30'&&v.end==='09:00';}},
 {title:'Reschedule an occurrence',instruction:'On July 22, open the pencil beside Review workforce capacity. Reschedule to July 23, a working day without this weekly activity.',target:()=>$('#occurrence-form')||document.querySelector('[data-occurrence-edit="sample-6"]'),setup:()=>{writeDay('2025-07-22').marks['sample-6']='p';const d=writeDay('2025-07-23');delete d.marks['sample-6'];delete d.rescheduled?.['sample-6'];selectDate('2025-07-22','day');},done:()=>dayData('2025-07-23').rescheduled?.['sample-6']==='2025-07-22'},
 {title:'Add a meeting',instruction:'Enter a new meeting title, choose optional times (end must be later than start), keep Include in Daily Activities checked, and click Add.',target:()=>$('#meeting-form'),setup:()=>{selectDate('2025-07-22','day');tour.meetings=dayData(selected).meetings.map(m=>m.id);},done:()=>dayData('2025-07-22').meetings.some(m=>m.include!==false&&!tour.meetings.includes(m.id)&&scheduleOf(m).start==='14:00'&&scheduleOf(m).end==='15:00')},
-{title:'Document your work',instruction:'Add or edit the Work notes to record an accomplishment or follow-up. Notes automatically save; no Save button is required.',target:()=>$('#notes'),setup:()=>{selectDate('2025-07-22','day');tour.notes=dayData(selected).notes;},done:()=>dayData('2025-07-22').notes.trim()!==''&&dayData('2025-07-22').notes!==tour.notes},
+{title:'Document your work',instruction:'Add or edit the Work notes to record an accomplishment or follow-up. Notes automatically save; no Save button is required. The printable line counter includes meetings and planned work. A red warning indicates the limit; shorten notes to free space. Starting notes on a future date, Holiday, Leave or Nonworking day requires confirmation. In Monthly Tracker, View Work Notes opens the calendar; click a date to return to Daily Workspace. Weekend columns appear only when notes exist on those weekdays.',target:()=>$('#notes'),setup:()=>{selectDate('2025-07-22','day');tour.notes=dayData(selected).notes;},done:()=>dayData('2025-07-22').notes.trim()!==''&&dayData('2025-07-22').notes!==tour.notes},
 {title:'Document major wins and accomplishments',instruction:'Record a significant outcome in the gold-bordered Major Wins & Accomplishments field. Wins are optional, automatically save, and appear on a dedicated monthly PDF page.',target:()=>$('#wins'),setup:()=>{selectDate('2025-07-22','day');tour.wins=dayData(selected).wins||'';},done:()=>!!dayData('2025-07-22').wins?.trim()&&dayData('2025-07-22').wins!==tour.wins},
 {title:'Manage a nonworking day',instruction:'Change Friday July 25 to Leave. This future sample date has no recorded outcomes. The weekly performance summary moves to Thursday July 24. After selecting Leave, inspect July 24 in the Monthly Tracker.',target:()=>$('#day-kind'),setup:()=>{const d=writeDay('2025-07-25');d.kind='';d.marks={};selectDate('2025-07-25','day');},done:()=>dayData('2025-07-25').kind==='leave'},
 {title:'Remove a recurring activity',instruction:'Open the pencil beside Leadership floor walkthrough and select Remove activity. Confirm removal. Recorded historical outcomes remain; future recurrence stops.',target:()=>$('#occurrence-form')||document.querySelector('[data-occurrence-edit="sample-3"]'),setup:()=>{selectDate('2025-07-22','day');},done:()=>{const a=monthActivities('2025-07').find(r=>r.id==='sample-3');return !a||a.retired;}},
